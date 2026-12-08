@@ -30,6 +30,7 @@
 ;;     <elem>  isa                  road_elem
 ;;     <elem>  has_type             crosswalk|intersection|bus_stop|railway_level_crossing
 ;;     <elem>  rel_dist             m
+;;     <elem>  rel_pos              ahead|behind (in fata / in spate)
 ;;     <pers>  isa                  pedestrian
 ;;     <pers>  rel_dist             m
 ;;----------------------------------
@@ -178,7 +179,12 @@
 ;;----------------------------------
 ;;  Locuri in care nu ai voie sa parchezi (R8-R12)
 ;;  Conteaza doar in cadrul in care obiectul este vazut.
+;;  Interdictiile R8-R11 se aplica de ambele parti ale elementului de drum
+;;  (in fata sau in spate, percepta rel_pos); pozitia apare doar in mesaj.
 ;;----------------------------------
+
+(deffunction AGENT::pozitie (?p)
+    (if (eq ?p behind) then "in spate" else "in fata"))
 
 (defrule AGENT::R8_trecere_de_pietoni
     (declare (salience 80))
@@ -186,10 +192,11 @@
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval crosswalk))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 25))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R8 trecere de pietoni la mai putin de 25 m")))
+                    (bel_pval (str-cat "R8 trecere de pietoni la " ?d " m " (pozitie ?p) " (< 25 m)"))))
 )
 
 (defrule AGENT::R9_intersectie
@@ -198,10 +205,11 @@
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval intersection))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 25))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R9 intersectie la mai putin de 25 m")))
+                    (bel_pval (str-cat "R9 intersectie la " ?d " m " (pozitie ?p) " (< 25 m)"))))
 )
 
 (defrule AGENT::R10_statie_transport_public
@@ -210,10 +218,11 @@
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval bus_stop))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 25))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R10 statie de transport public la mai putin de 25 m")))
+                    (bel_pval (str-cat "R10 statie de transport public la " ?d " m " (pozitie ?p) " (< 25 m)"))))
 )
 
 (defrule AGENT::R11_trecere_cale_ferata
@@ -222,10 +231,11 @@
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval railway_level_crossing))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 50))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R11 trecere la nivel cu calea ferata la mai putin de 50 m")))
+                    (bel_pval (str-cat "R11 trecere la nivel cu calea ferata la " ?d " m " (pozitie ?p) " (< 50 m)"))))
 )
 
 (defrule AGENT::R12_pieton_aproape
@@ -236,7 +246,7 @@
     (test (< ?d 5))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R12 pieton la mai putin de 5 m - masina asteapta")))
+                    (bel_pval (str-cat "R12 pieton la " ?d " m (< 5 m) - masina asteapta"))))
 )
 
 

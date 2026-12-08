@@ -27,11 +27,17 @@
 =>
     (if (eq ?*sim-in-debug* TRUE) then (printout t "<D>PERCEPT-MANAGER: advance-time-percepts (+ stergere tic)" crlf))
     (bind ?nt (+ 1 ?t))
-    (printout t "   PERCEPT-MANAGER: timp = " ?nt crlf)
+    (bind ?fisier (str-cat ?*perceptsDir* "t" ?nt ".clp"))
     (retract ?tp)
     (assert (timp (valoare ?nt)))
     (retract ?tc) ; pentru a nu intra in bucla infinita
-    (load-facts (sym-cat ?*perceptsDir* "t" ?nt ".clp"))
+    ; Fisierul cadrului se incarca doar daca exista. Dupa ultimul cadru nu mai
+    ; exista, deci nu se incarca nimic si AGENT::end_of_scene opreste scena
+    ; (fara mesajul de eroare ARGACCES3 de la load-facts).
+    (if (open ?fisier cadru-perceptii "r")
+     then (close cadru-perceptii)
+          (printout t "   PERCEPT-MANAGER: timp = " ?nt crlf)
+          (load-facts ?fisier))
 ;    (printout t "   DRIVER-AGENT: facts: " crlf)
 ;    (facts AGENT)
 )

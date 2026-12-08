@@ -63,3 +63,9 @@
 	(percept_pname rel_dist)
 	(percept_pval 10)
 )
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname rel_pos)
+	(percept_pval ahead)
+)

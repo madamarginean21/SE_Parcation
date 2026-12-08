@@ -7,7 +7,7 @@
 (ag_percept
 	(percept_pobj ego)
 	(percept_pname speed)
-	(percept_pval 35)
+	(percept_pval 33)
 )
 
 (ag_percept

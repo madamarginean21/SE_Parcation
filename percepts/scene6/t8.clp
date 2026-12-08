@@ -89,6 +89,12 @@
 )
 
 (ag_percept
+	(percept_pobj elem1)
+	(percept_pname rel_pos)
+	(percept_pval ahead)
+)
+
+(ag_percept
 	(percept_pobj pedestrian1)
 	(percept_pname isa)
 	(percept_pval pedestrian)

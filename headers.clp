@@ -62,8 +62,11 @@
 (defglobal ?*ag-percepts-in-debug* = FALSE)
 ; (defglobal ?*ag-percepts-in-debug* = TRUE)
 
-; (defglobal ?*ag-measure-time* = FALSE)
-(defglobal ?*ag-measure-time* = TRUE)
+; Timpul pe cadru este dezactivat: (time) din FuzzyCLIPS pe Windows are rezolutie
+; de 1 secunda, iar un cadru dureaza sub 1 ms, deci afisa mereu 0.0 sec.
+; Timpul total al scenei se masoara cu scriptul masoara_timp.ps1.
+(defglobal ?*ag-measure-time* = FALSE)
+; (defglobal ?*ag-measure-time* = TRUE)
 
 ; Viteza maxima (km/h) la care poate incepe manevra de parcare (R14)
 (defglobal ?*parking-max-speed* = 10)
