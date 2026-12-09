@@ -23,6 +23,30 @@
 )
 
 (ag_percept
+	(percept_pobj elem1)
+	(percept_pname isa)
+	(percept_pval road_elem)
+)
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname has_type)
+	(percept_pval bus_stop)
+)
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname rel_dist)
+	(percept_pval 12)
+)
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname rel_pos)
+	(percept_pval ahead)
+)
+
+(ag_percept
 	(percept_pobj O1)
 	(percept_pname isa)
 	(percept_pval parking_spot)

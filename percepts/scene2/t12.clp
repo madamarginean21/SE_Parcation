@@ -23,30 +23,6 @@
 )
 
 (ag_percept
-	(percept_pobj D1)
-	(percept_pname isa)
-	(percept_pval parking_spot)
-)
-
-(ag_percept
-	(percept_pobj D1)
-	(percept_pname status)
-	(percept_pval free)
-)
-
-(ag_percept
-	(percept_pobj D1)
-	(percept_pname reserved_for)
-	(percept_pval disabled)
-)
-
-(ag_percept
-	(percept_pobj D1)
-	(percept_pname rel_dist)
-	(percept_pval 42)
-)
-
-(ag_percept
 	(percept_pobj elem1)
 	(percept_pname isa)
 	(percept_pval road_elem)
@@ -61,11 +37,11 @@
 (ag_percept
 	(percept_pobj elem1)
 	(percept_pname rel_dist)
-	(percept_pval 10)
+	(percept_pval 2)
 )
 
 (ag_percept
 	(percept_pobj elem1)
 	(percept_pname rel_pos)
-	(percept_pval ahead)
+	(percept_pval behind)
 )

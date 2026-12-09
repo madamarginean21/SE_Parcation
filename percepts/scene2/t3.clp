@@ -43,5 +43,5 @@
 (ag_percept
 	(percept_pobj E1)
 	(percept_pname rel_dist)
-	(percept_pval 25)
+	(percept_pval 30)
 )
