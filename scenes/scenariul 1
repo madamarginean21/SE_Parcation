@@ -11,7 +11,8 @@ SCENARIUL 1 - zona cu oprirea interzisa, apoi parcare permisa
             viteza 24, 22, 20, 18 km/h; intersectia la 24, 18, 12, 6 m
    t15-t16  loc L2 liber, dar viteza 15, 12 km/h        -> interzis (R14)
    t17      loc L2 liber, viteza 10 km/h                -> PERMIS (R1, R13)
-   t18-t19  pieton la 3 m, apoi 2 m                     -> interzis, asteapta (R12)
+   t18-t19  pieton la 3 m, apoi 2 m; masina opreste     -> interzis, asteapta (R12)
+            viteza 5, apoi 0 km/h
    t20-t22  pietonul a plecat, masina opreste           -> PERMIS
 
    Interdictiile R8-R11 se aplica si cand elementul de drum este in spate
