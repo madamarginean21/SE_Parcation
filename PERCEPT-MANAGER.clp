@@ -27,6 +27,17 @@
 =>
     (if (eq ?*sim-in-debug* TRUE) then (printout t "<D>PERCEPT-MANAGER: advance-time-percepts (+ stergere tic)" crlf))
     (bind ?nt (+ 1 ?t))
+    ; Inainte de primul cadru se afiseaza scena rulata: directorul de
+    ; perceptii si titlul din scenes/scenariul N (prima linie)
+    (if (= ?t 0)
+     then (bind ?n (sub-string 17 (- (str-length ?*perceptsDir*) 1) ?*perceptsDir*))
+          (printout t "   ===================================================" crlf)
+          (if (open (str-cat "scenes/scenariul " ?n) descriere-scena "r")
+           then (printout t "   " (readline descriere-scena) crlf)
+                (close descriere-scena)
+           else (printout t "   SCENA " ?n crlf))
+          (printout t "   perceptii din " ?*perceptsDir* crlf)
+          (printout t "   ===================================================" crlf))
     (bind ?fisier (str-cat ?*perceptsDir* "t" ?nt ".clp"))
     (retract ?tp)
     (assert (timp (valoare ?nt)))
