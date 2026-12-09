@@ -1,0 +1,15 @@
+SCENARIUL 8 - derivat din scenariul 1, fiecare al 3-lea cadru
+   Cadrele t1, t4, t7, ..., t22 din scenariul 1, renumerotate t1-t8.
+   Masina proprie: neelectrica, fara card de dizabilitati.
+
+   t1 (s1/t1)   drum liber, 40 km/h                        -> interzis (fara loc, R14)
+   t2 (s1/t4)   semn "Oprirea interzisa"                   -> interzis (fara loc, R4, R14)
+   t3 (s1/t7)   loc L1 + trecere de pietoni la 12 m        -> interzis (R4, R8, R14)
+   t4 (s1/t10)  "Sfarsitul zonei de oprire interzisa"      -> R6, interzis (fara loc, R8, R14)
+   t5 (s1/t13)  loc L3 + intersectie la 12 m               -> interzis (R9, R14)
+   t6 (s1/t16)  loc L2, viteza 12 km/h                     -> interzis (R14)
+   t7 (s1/t19)  loc L2, pieton la 2 m                      -> interzis (R12)
+   t8 (s1/t22)  masina opreste pe L2                       -> PERMIS (R1, R13)
+
+   Ce se verifica: si la esantionare mai rara, ambele indicatoare (s1/t4, s1/t10)
+   raman in secventa, deci zona de oprire interzisa e deschisa si inchisa corect.

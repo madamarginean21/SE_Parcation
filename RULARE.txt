@@ -1,0 +1,91 @@
+COMENZI DE RULARE - Validarea manevrei de parcare (parking-maneuver)
+
+0. RULARE PE WINDOWS (FuzzyCLIPS, deja existent pe calculator)
+--------------------------------------------------------------
+C:\Users\Yoga\Desktop\SE\FuzzyCLIPS64-master\source\fz_clips.exe
+
+Interactiv (cmd sau PowerShell):
+
+    cd C:\Users\Yoga\Desktop\SE\SE_Parcation
+    C:\Users\Yoga\Desktop\SE\FuzzyCLIPS64-master\source\fz_clips.exe
+    FuzzyCLIPS> (batch go)
+    FuzzyCLIPS> (exit)
+
+
+1. ALEGEREA SCENARIULUI
+-----------------------
+In headers.clp lasati necomentata O SINGURA linie ?*perceptsDir*, de exemplu:
+
+    (defglobal ?*perceptsDir* = "./percepts/scene1/")
+    ; (defglobal ?*perceptsDir* = "./percepts/scene2/")
+    ...
+
+Scenarii disponibile:
+    scene1 - scene6   scenariile de test
+    scene7            derivat din scene1, fiecare al 2-lea cadru
+    scene8            derivat din scene1, fiecare al 3-lea cadru
+
+Varianta din linia de comanda (Linux), fara editare manuala - ex. pentru scene3:
+
+    sed -i -E 's|^(\(defglobal \?\*perceptsDir\*)|; \1|' headers.clp
+    sed -i -E 's|^; (\(defglobal \?\*perceptsDir\* = "\./percepts/scene3/"\))|\1|' headers.clp
+    grep -n "^(defglobal ?\*perceptsDir" headers.clp      # verificare: o singura linie activa
+
+
+2. RULARE INTERACTIVA
+---------------------
+    cd <directorul proiectului>
+    clips                 # sau calea catre executabilul CLIPS din Tictac 6.12
+
+Apoi, la promptul CLIPS:
+
+    CLIPS> (batch go)
+
+Rularea se opreste singura la sfarsitul scenei ("=== Sfarsitul scenei (N cadre) ===").
+Iesire din CLIPS:
+
+    CLIPS> (exit)
+
+
+3. RULARE DIN LINIA DE COMANDA (fara prompt)
+--------------------------------------------
+    echo '(batch go) (exit)' | clips
+
+Salvarea iesirii intr-un fisier:
+
+    echo '(batch go) (exit)' | clips > rezultat_scene1.txt
+
+
+4. RULAREA TUTUROR SCENARIILOR
+------------------------------
+    for s in 1 2 3 4 5 6 7 8; do
+        sed -i -E 's|^(\(defglobal \?\*perceptsDir\*)|; \1|' headers.clp
+        sed -i -E "s|^; (\(defglobal \?\*perceptsDir\* = \"\./percepts/scene$s/\"\))|\1|" headers.clp
+        echo '(batch go) (exit)' | clips > rezultat_scene$s.txt
+    done
+
+Doar deciziile dintr-un rezultat:
+
+    grep -E "timp =|parking-maneuver" rezultat_scene1.txt
+
+
+5. MASURAREA TIMPULUI (k = 5 rulari / scenariu)
+-----------------------------------------------
+In headers.clp switch-ul trebuie sa fie pe TRUE (este deja):
+
+    (defglobal ?*ag-measure-time* = TRUE)
+
+Varianta A - scriptul primit cu Tictac:
+
+    chmod +x masuratori.sh
+    ./masuratori.sh       # verificati in script ce parametri/directoare asteapta
+
+Varianta B - manual, pentru scenariul activ din headers.clp (ex. scene1):
+
+    for k in 1 2 3 4 5; do
+        echo '(batch go) (exit)' | clips | grep "Decision time" | awk '{print $5}' > timp_scene1_run$k.txt
+    done
+    paste timp_scene1_run*.txt > timpi_scene1.txt    # o linie / moment t, o coloana / rulare
+
+Coloanele din timpi_scene1.txt se copiaza in celulele galbene din MedieStandDev.xlsx
+(media si abaterea standard se calculeaza automat). Se repeta pentru fiecare scenariu.

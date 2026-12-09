@@ -39,6 +39,8 @@
 ; (defglobal ?*perceptsDir* = "./percepts/scene4/")
 ; (defglobal ?*perceptsDir* = "./percepts/scene5/")
 ; (defglobal ?*perceptsDir* = "./percepts/scene6/")
+; (defglobal ?*perceptsDir* = "./percepts/scene7/")   ; derivat: s1, fiecare al 2-lea cadru
+; (defglobal ?*perceptsDir* = "./percepts/scene8/")   ; derivat: s1, fiecare al 3-lea cadru
 
 
 (deftemplate PERCEPT-MANAGER::timp (slot valoare))
