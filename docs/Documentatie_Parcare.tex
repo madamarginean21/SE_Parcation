@@ -80,8 +80,11 @@ gabaritul vehiculului și presupune că percepțiile primite sunt corecte (nu mo
 %=====================================================================
 \section{Arhitectura aplicației}
 
-Aplicația pornește de la scheletul DRIVER-AGENT prezentat în lucrările de laborator 9 și 10,
-structurat în trei module care se execută ciclic:
+Aplicația pornește de la proiectul \emph{SE-OvertakingExpertSystem} pus la dispoziție de
+laborantă~\cite{mitroi}, care validează manevra de depășire. Din el am păstrat scheletul
+DRIVER-AGENT (același ca în lucrările de laborator 9 și 10~\cite{slavescu}): template-urile
+\texttt{ag\_percept} și \texttt{ag\_bel}, ciclul percepție--decizie și cele trei module care se
+execută ciclic:
 
 \begin{itemize}[nosep]
   \item \textbf{MAIN} (\texttt{MAIN-rules.clp}) -- mută focusul alternativ între PERCEPT-MANAGER și AGENT
@@ -93,8 +96,10 @@ structurat în trei module care se execută ciclic:
         (\texttt{TellDeleteMomentBelifsGetEndTime.clp}).
 \end{itemize}
 
-Modulul MAIN este păstrat nemodificat; în PERCEPT-MANAGER s-a adăugat doar afișarea numelui scenariului
-înainte de primul cadru. Fișierele noi sau modificate față de schelet sunt:
+Fișierele \texttt{MAIN-rules.clp}, \texttt{AddMomentBelifsGetStartTime.clp},
+\texttt{TellDeleteMomentBelifsGetEndTime.clp} și \texttt{initials.clp} sunt preluate nemodificate.
+Regulile pentru depășire din \texttt{DRIVER-AGENT.clp} și scenariile de depășire au fost înlocuite
+complet. Fișierele noi sau modificate față de proiectul de pornire sunt:
 
 \begin{longtable}{p{5.2cm}p{10cm}}
 \toprule
@@ -104,7 +109,9 @@ Modulul MAIN este păstrat nemodificat; în PERCEPT-MANAGER s-a adăugat doar af
   regula \texttt{end\_of\_scene}, afișarea vitezei, a obiectelor văzute în cadru (regulile
   \texttt{print\_vede\_*}) și a motivelor deciziei. \\
 \texttt{PERCEPT-MANAGER.clp} & Înainte de primul cadru afișează prima linie din
-  \texttt{scenes/scenariul N} (numele scenariului) și directorul de percepții. \\
+  \texttt{scenes/scenariul N} (numele scenariului) și directorul de percepții. Încarcă fișierul
+  unui cadru doar dacă există, astfel încât după ultimul cadru scena se oprește fără eroare
+  (regula \texttt{end\_of\_scene}). \\
 \texttt{headers.clp} & Template-ul \texttt{ag\_bel} documentat pentru noile beliefuri, directorul de
   percepții (o linie pentru fiecare scenariu), constanta \texttt{?*parking-max-speed*} = 10,
   \texttt{?*ag-measure-time*} (implicit FALSE),
@@ -877,6 +884,10 @@ Legea nr.~448/2006 privind protecția și promovarea drepturilor persoanelor cu 
 \bibitem{unece39}
 UNECE. Regulation No.~39 -- Uniform provisions concerning the approval of vehicles with regard to
 the speedometer and odometer equipment including its installation.
+
+\bibitem{mitroi}
+B.~Mitroi. SE-OvertakingExpertSystem -- sistem expert pentru validarea manevrei de depășire, proiect
+de pornire pentru laborator. \url{https://github.com/BiancaMitroi/SE-OvertakingExpertSystem}.
 
 \bibitem{slavescu}
 R.~R.~Slăvescu. \emph{Sisteme Expert Bazate pe Reguli}, Lucrările 9 și 10, UTCN, 2024.
