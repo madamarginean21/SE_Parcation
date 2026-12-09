@@ -23,6 +23,42 @@
 )
 
 (ag_percept
+	(percept_pobj pedestrian1)
+	(percept_pname isa)
+	(percept_pval pedestrian)
+)
+
+(ag_percept
+	(percept_pobj pedestrian1)
+	(percept_pname rel_dist)
+	(percept_pval 3)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname isa)
+	(percept_pval road_elem)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname has_type)
+	(percept_pval intersection)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_dist)
+	(percept_pval 30)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_pos)
+	(percept_pval behind)
+)
+
+(ag_percept
 	(percept_pobj L2)
 	(percept_pname isa)
 	(percept_pval parking_spot)
@@ -44,16 +80,4 @@
 	(percept_pobj L2)
 	(percept_pname rel_dist)
 	(percept_pval 4)
-)
-
-(ag_percept
-	(percept_pobj pedestrian1)
-	(percept_pname isa)
-	(percept_pval pedestrian)
-)
-
-(ag_percept
-	(percept_pobj pedestrian1)
-	(percept_pname rel_dist)
-	(percept_pval 3)
 )

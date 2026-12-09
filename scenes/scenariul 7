@@ -2,16 +2,18 @@ SCENARIUL 7 - derivat din scenariul 1, fiecare al 2-lea cadru
    Cadrele t2, t4, ..., t22 din scenariul 1, renumerotate t1-t11.
    Masina proprie: neelectrica, fara card de dizabilitati.
 
-   t1  (s1/t2)   drum liber, 40 km/h                       -> interzis (fara loc, R14)
-   t2  (s1/t4)   semn "Oprirea interzisa"                  -> interzis (fara loc, R4, R14)
-   t3  (s1/t6)   loc L1 + trecere de pietoni la 18 m       -> interzis (R4, R8, R14)
-   t4  (s1/t8)   loc L1 + trecere de pietoni la 6 m        -> interzis (R4, R8, R14)
-   t5  (s1/t10)  "Sfarsitul zonei de oprire interzisa"     -> R6, interzis (fara loc, R8, R14)
-   t6  (s1/t12)  loc L3 + intersectie la 18 m              -> interzis (R9, R14)
-   t7  (s1/t14)  loc L3 + intersectie la 6 m               -> interzis (R9, R14)
-   t8  (s1/t16)  loc L2, viteza 12 km/h                    -> interzis (R14)
-   t9  (s1/t18)  loc L2, pieton la 3 m                     -> interzis (R12)
-   t10 (s1/t20)  pietonul a plecat                         -> PERMIS (R1, R13)
+   t1  (s1/t2)   drum liber, 42 km/h                       -> interzis (fara loc, R14)
+   t2  (s1/t4)   semn "Oprirea interzisa", 35 km/h         -> interzis (fara loc, R4, R14)
+   t3  (s1/t6)   loc L1 la 24 m + trecere la 18 m in fata  -> interzis (R4, R8, R14)
+   t4  (s1/t8)   L1 la 12 m, trecerea la 6 m,              -> interzis (R4, R8, R9, R14)
+                 intersectia la 22 m in fata
+   t5  (s1/t10)  "Sfarsitul zonei de oprire interzisa"     -> R6, interzis (R8, R9, R14)
+                 trecerea 8 m in spate, intersectia 8 m in fata, L3 la 23 m
+   t6  (s1/t12)  intersectia 4 m in spate, L3 la 11 m      -> interzis (R8, R9, R14)
+   t7  (s1/t14)  intersectia 16 m in spate, L2 la 18 m     -> interzis (R9, R14)
+   t8  (s1/t16)  loc L2 la 8 m, viteza 12 km/h             -> interzis (R14)
+   t9  (s1/t18)  loc L2 la 4 m, pieton la 3 m              -> interzis (R12)
+   t10 (s1/t20)  pietonul a plecat, L2 la 3 m              -> PERMIS (R1, R13)
    t11 (s1/t22)  masina opreste pe L2                      -> PERMIS (R1, R13)
 
    Ce se verifica: indicatoarele de inceput si sfarsit de zona (s1/t4, s1/t10)
