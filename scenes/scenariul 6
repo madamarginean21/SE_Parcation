@@ -1,11 +1,16 @@
-SCENARIUL 6 - mai multe locuri deodata si interdictii succesive
+SCENARIUL 6 - interdictii succesive, apoi mai multe locuri deodata
    Masina proprie: ELECTRICA si CU card de dizabilitati.
-   Locuri vazute: E3 (electrice), D3 (dizabilitati), O3 (ocupat).
+   Pozitii pe drum: intersectie la 30 m, statie de autobuz la 50 m,
+   O3 (ocupat) la 85 m, E3 (electrice) la 90 m, D3 (dizabilitati) la 95 m.
+   E3 si D3 sunt la peste 25 m de statie si de intersectie.
+   Senzorii vad elementele de drum si locurile pana la 30 m.
 
-   t1-t2    drum liber                                  -> interzis (fara loc)
-   t3       E3, D3 libere, O3 ocupat                    -> PERMIS (R2 / R3)
-   t4-t5    pieton la <5 m                              -> interzis, asteapta (R12)
-   t6-t7    intersectie in fata la <25 m                -> interzis (R9)
-   t8       intersectie + pieton                        -> interzis (R9, R12)
-   t9-t11   statie de autobuz in spate la <25 m         -> interzis (R10)
-   t12-t24  nicio interdictie                           -> PERMIS, masina parcheaza
+   t1       drum liber, 40 km/h                         -> interzis (fara loc)
+   t2-t3    intersectie in fata la 20, 11 m             -> interzis (R9, R14)
+   t4-t7    intersectie (3 m in fata -> 19 m in spate)   -> interzis (R9, R10, R14)
+            + statie in fata la 23, 15, 8, 1 m; viteza 29 -> 22 km/h
+   t8-t12   statie in spate la 5, 11, 16, 20, 24 m      -> interzis (R10, R14)
+            viteza 20 -> 12 km/h; apar O3 (ocupat), apoi E3 si D3
+   t13-t14  statia la peste 25 m, 10 si 8 km/h          -> PERMIS (R2 / R3)
+   t15-t16  pieton la 4 m, apoi 2 m; masina opreste     -> interzis, asteapta (R12)
+   t17-t24  pietonul a plecat, masina parcheaza pe E3   -> PERMIS (R2 / R3)

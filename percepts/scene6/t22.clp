@@ -7,7 +7,7 @@
 (ag_percept
 	(percept_pobj ego)
 	(percept_pname speed)
-	(percept_pval 1)
+	(percept_pval 2)
 )
 
 (ag_percept
@@ -44,4 +44,28 @@
 	(percept_pobj E3)
 	(percept_pname rel_dist)
 	(percept_pval 0)
+)
+
+(ag_percept
+	(percept_pobj D3)
+	(percept_pname isa)
+	(percept_pval parking_spot)
+)
+
+(ag_percept
+	(percept_pobj D3)
+	(percept_pname status)
+	(percept_pval free)
+)
+
+(ag_percept
+	(percept_pobj D3)
+	(percept_pname reserved_for)
+	(percept_pval disabled)
+)
+
+(ag_percept
+	(percept_pobj D3)
+	(percept_pname rel_dist)
+	(percept_pval 5)
 )

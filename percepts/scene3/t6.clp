@@ -43,7 +43,7 @@
 (ag_percept
 	(percept_pobj L4)
 	(percept_pname rel_dist)
-	(percept_pval 13)
+	(percept_pval 10)
 )
 
 (ag_percept
