@@ -39,3 +39,51 @@
 	(percept_pname rel_dist)
 	(percept_pval 5)
 )
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname isa)
+	(percept_pval road_elem)
+)
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname has_type)
+	(percept_pval railway_level_crossing)
+)
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname rel_dist)
+	(percept_pval 36)
+)
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname rel_pos)
+	(percept_pval behind)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname isa)
+	(percept_pval road_elem)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname has_type)
+	(percept_pval crosswalk)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_dist)
+	(percept_pval 21)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_pos)
+	(percept_pval ahead)
+)

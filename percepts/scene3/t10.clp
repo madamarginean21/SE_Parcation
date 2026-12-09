@@ -37,7 +37,7 @@
 (ag_percept
 	(percept_pobj elem1)
 	(percept_pname rel_dist)
-	(percept_pval 18)
+	(percept_pval 12)
 )
 
 (ag_percept

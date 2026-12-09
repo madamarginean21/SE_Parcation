@@ -23,6 +23,54 @@
 )
 
 (ag_percept
+	(percept_pobj elem2)
+	(percept_pname isa)
+	(percept_pval road_elem)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname has_type)
+	(percept_pval crosswalk)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_dist)
+	(percept_pval 22)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_pos)
+	(percept_pval behind)
+)
+
+(ag_percept
+	(percept_pobj O2)
+	(percept_pname isa)
+	(percept_pval parking_spot)
+)
+
+(ag_percept
+	(percept_pobj O2)
+	(percept_pname status)
+	(percept_pval occupied)
+)
+
+(ag_percept
+	(percept_pobj O2)
+	(percept_pname reserved_for)
+	(percept_pval none)
+)
+
+(ag_percept
+	(percept_pobj O2)
+	(percept_pname rel_dist)
+	(percept_pval 9)
+)
+
+(ag_percept
 	(percept_pobj E2)
 	(percept_pname isa)
 	(percept_pval parking_spot)
@@ -43,29 +91,5 @@
 (ag_percept
 	(percept_pobj E2)
 	(percept_pname rel_dist)
-	(percept_pval 12)
-)
-
-(ag_percept
-	(percept_pobj elem1)
-	(percept_pname isa)
-	(percept_pval road_elem)
-)
-
-(ag_percept
-	(percept_pobj elem1)
-	(percept_pname has_type)
-	(percept_pval crosswalk)
-)
-
-(ag_percept
-	(percept_pobj elem1)
-	(percept_pname rel_dist)
-	(percept_pval 23)
-)
-
-(ag_percept
-	(percept_pobj elem1)
-	(percept_pname rel_pos)
-	(percept_pval behind)
+	(percept_pval 14)
 )
