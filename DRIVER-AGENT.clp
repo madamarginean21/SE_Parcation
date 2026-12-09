@@ -297,13 +297,34 @@
     (printout t "            loc potrivit: " ?l " (" ?r ")" crlf)
 )
 
-(defrule AGENT::explica_fara_loc
+; Niciun loc potrivit, cazul 1: nu se vede niciun loc de parcare (drum liber)
+(defrule AGENT::explica_niciun_loc
     (declare (salience -45))
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pname parking-maneuver))
     (not (ag_bel (bel_type moment) (bel_pname suitable_spot)))
+    (not (ag_bel (bel_type moment) (bel_pname isa) (bel_pval parking_spot)))
 =>
-    (printout t "            motiv: nu exista loc potrivit" crlf)
+    (printout t "            motiv: nu se vede niciun loc de parcare" crlf)
+)
+
+; Niciun loc potrivit, cazul 2: se vad locuri, dar niciunul nu e potrivit
+; (R1-R3 nu s-au activat). Se afiseaza motivul pentru fiecare loc vazut.
+(defrule AGENT::explica_loc_nepotrivit
+    (declare (salience -45))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pname parking-maneuver))
+    (not (ag_bel (bel_type moment) (bel_pname suitable_spot)))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname isa) (bel_pval parking_spot))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname status) (bel_pval ?st))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname reserved_for) (bel_pval ?r))
+=>
+    (bind ?motiv
+        (if (eq ?st occupied) then "ocupat"
+         else (if (eq ?r disabled) then "rezervat persoanelor cu dizabilitati, masina nu are card"
+         else (if (eq ?r electric) then "rezervat masinilor electrice, masina nu e electrica"
+         else "nu indeplineste R1-R3"))))
+    (printout t "            motiv: loc " ?l " nepotrivit: " ?motiv crlf)
 )
 
 (defrule AGENT::explica_interdictie
