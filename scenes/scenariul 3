@@ -1,12 +1,25 @@
 SCENARIUL 3 - stationare interzisa, cale ferata, loc pentru electrice
    Masina proprie: ELECTRICA, fara card de dizabilitati.
+   Pozitii pe drum (de la masina la t1): L4 la 75 m, cale ferata la 85 m,
+   trecere de pietoni la 142 m, D2 la 152 m, O2 (ocupat) la 173 m, E2 la 178 m.
+   E2 este la 36 m dupa trecerea de pietoni, in afara zonei de 25 m a R8.
+   Senzorii vad locurile si elementele de drum pana la 30 m; trecerea la
+   nivel cu calea ferata se vede pana la 50 m (are semne de avertizare).
 
-   t1-t2    drum liber                                     -> interzis (fara loc)
-   t3       semn "Stationarea interzisa"                   -> interzis (R5)
-   t4-t8    loc L4 liber + cale ferata la <50 m            -> interzis (R5, R11)
-   t9-t11   cale ferata in spate: 20, 35, 55 m             -> interzis (R5, R11 pana la 50 m)
-   t12      semn "Incetarea tuturor restrictiilor"         -> R7, interzis (fara loc)
+   t1-t2    drum liber, 52, 50 km/h                        -> interzis (fara loc)
+   t3       semn "Stationarea interzisa", 45 km/h          -> interzis (R5)
+   t4-t7    loc L4 la 30, 18, 8, 1 m + cale ferata in fata  -> interzis (R5, R11, R14)
+            viteza 40, 35, 30, 20 km/h; calea ferata la 40, 28, 18, 11 m
+   t8       L4 a ramas in urma; calea ferata la 6 m, 15 km/h -> interzis (R5, R11, R14)
+   t9-t11   cale ferata in spate: 2, 12, 24 m              -> interzis (R5, R11, R14)
+            viteza 25, 30, 35 km/h
+   t12      semn "Incetarea tuturor restrictiilor"         -> R7, interzis (R8, R11, R14)
+            calea ferata la 36 m in spate, trecerea in fata la 21 m
    t13-t15  loc D2 pentru dizabilitati (fara card)         -> interzis (loc nepotrivit)
-   t16-t18  loc E2 pentru electrice + trecere de pietoni   -> interzis (R8)
-   t19      loc E2, dar viteza 12 km/h                     -> interzis (R14)
-   t20-t24  loc E2, langa un loc ocupat O2                 -> PERMIS (R3, R13)
+            D2 la 21, 13, 6 m; trecerea la 11 m in fata, 3 m in fata, 4 m in spate
+            viteza 30, 25, 22 km/h; la t13 calea ferata e la 46 m (R11)
+   t16-t18  loc E2 la 25, 19, 14 m + trecerea in spate      -> interzis (R8, R14)
+            trecerea la 11, 17, 22 m; O2 ocupat la 20, 14, 9 m
+   t19      E2 la 10 m, trecerea in spate la 26 m, 12 km/h -> interzis (R14)
+   t20-t24  loc E2, langa locul ocupat O2                  -> PERMIS (R3, R13)
+            E2 la 7, 4, 2, 1, 0 m

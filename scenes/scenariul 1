@@ -1,12 +1,28 @@
 SCENARIUL 1 - zona cu oprirea interzisa, apoi parcare permisa
    Masina proprie: neelectrica, fara card de dizabilitati.
+   Pozitii pe drum (de la masina la t5): trecere de pietoni la 24 m,
+   L1 la 30 m, intersectie la 40 m, L3 la 55 m, L2 la 74 m.
+   L2 este la 34 m dupa intersectie, in afara zonei de 25 m a R9.
+   Senzorii vad elementele de drum si locurile pana la 30 m.
 
-   t1-t3    drum liber                                  -> interzis (fara loc)
-   t4       semn "Oprirea interzisa"                    -> interzis (R4)
-   t5-t9    loc L1 liber + trecere de pietoni la <25 m  -> interzis (R4, R8)
-   t10      "Sfarsitul zonei de oprire interzisa"       -> R6, interzis (R8)
-   t11-t14  loc L3 liber + intersectie la <25 m         -> interzis (R9)
-   t15-t16  loc L2 liber, dar viteza 15, 12 km/h           -> interzis (R14)
-   t17      loc L2 liber, viteza 10 km/h                   -> PERMIS (R1, R13)
-   t18-t19  pieton la 3 m                               -> interzis, asteapta (R12)
+   t1-t3    drum liber, 44, 42, 40 km/h                 -> interzis (fara loc)
+   t4       semn "Oprirea interzisa", 35 km/h           -> interzis (R4)
+   t5-t7    loc L1 liber + trecere de pietoni in fata   -> interzis (R4, R8, R14)
+            viteza 30, 28, 26 km/h; trecerea la 24, 18, 12 m; L1 la 30, 24, 18 m
+   t8-t9    apare si intersectia in fata la 22, 17 m    -> interzis (R4, R8, R9, R14)
+            viteza 24, 22 km/h; trecerea la 6, 1 m; L1 la 12, 7 m
+   t10      "Sfarsitul zonei de oprire interzisa"       -> R6, interzis (R8, R9, R14)
+            trecerea in spate la 8 m, intersectia in fata la 8 m, 25 km/h;
+            apare L3 la 23 m (dupa intersectie)
+   t11-t12  loc L3 la 17, 11 m, dupa intersectie         -> interzis (R8, R9, R14)
+            trecerea in spate la 14, 20 m; intersectia 2 m in fata, 4 m in spate
+   t13-t15  intersectia in spate la 10, 16, 21 m         -> interzis (R9, R14)
+            viteza 20, 18, 15 km/h; L3 la 5 m (t13), apoi L2 la 24, 18, 13 m
+   t16      intersectia la 26 m in spate, L2 la 8 m     -> interzis (R14, 12 km/h)
+   t17      loc L2 liber, viteza 10 km/h                -> PERMIS (R1, R13)
+   t18-t19  pieton la 3 m, apoi 2 m; masina opreste     -> interzis, asteapta (R12)
+            viteza 5, apoi 0 km/h
    t20-t22  pietonul a plecat, masina opreste           -> PERMIS
+
+   Interdictiile R8-R11 se aplica si cand elementul de drum este in spate
+   (percepta rel_pos = behind).

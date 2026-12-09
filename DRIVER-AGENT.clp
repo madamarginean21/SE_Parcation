@@ -30,6 +30,7 @@
 ;;     <elem>  isa                  road_elem
 ;;     <elem>  has_type             crosswalk|intersection|bus_stop|railway_level_crossing
 ;;     <elem>  rel_dist             m
+;;     <elem>  rel_pos              ahead|behind (in fata / in spate)
 ;;     <pers>  isa                  pedestrian
 ;;     <pers>  rel_dist             m
 ;;----------------------------------
@@ -49,11 +50,74 @@
 )
 
 (defrule AGENT::print_speed
-    (declare (salience 90))
+    (declare (salience 91))
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname speed) (bel_pval ?v))
 =>
     (printout t "         viteza = " ?v " km/h" crlf)
+)
+
+;
+; Afisarea a ce percepe masina la cadrul curent (doar informativ,
+; ca fiecare cadru sa se poata distinge in consola)
+;
+
+(deffunction AGENT::denumire (?x)
+    (switch ?x
+        (case crosswalk then "trecere de pietoni")
+        (case intersection then "intersectie")
+        (case bus_stop then "statie de transport public")
+        (case railway_level_crossing then "trecere la nivel cu calea ferata")
+        (case no_stopping then "semn Oprirea interzisa")
+        (case no_parking then "semn Stationarea interzisa")
+        (case end_no_stopping then "semn Sfarsitul interzicerii opririi")
+        (case end_all_restrictions then "semn Incetarea tuturor restrictiilor")
+        (case free then "liber")
+        (case occupied then "ocupat")
+        (case none then "nerezervat")
+        (case disabled then "pentru dizabilitati")
+        (case electric then "pentru electrice")
+        (default (str-cat ?x))))
+
+(defrule AGENT::print_vede_loc
+    (declare (salience 90))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname isa) (bel_pval parking_spot))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname status) (bel_pval ?st))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname reserved_for) (bel_pval ?r))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname rel_dist) (bel_pval ?d))
+=>
+    (printout t "         vede: loc " ?l " " (denumire ?st) ", " (denumire ?r) ", la " ?d " m" crlf)
+)
+
+(defrule AGENT::print_vede_element
+    (declare (salience 90))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval ?tip))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
+=>
+    (printout t "         vede: " (denumire ?tip) " la " ?d " m " (if (eq ?p behind) then "in spate" else "in fata") crlf)
+)
+
+(defrule AGENT::print_vede_semn
+    (declare (salience 90))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_sign))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval ?tip))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+=>
+    (printout t "         vede: " (denumire ?tip) " la " ?d " m" crlf)
+)
+
+(defrule AGENT::print_vede_pieton
+    (declare (salience 90))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval pedestrian))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+=>
+    (printout t "         vede: pieton la " ?d " m" crlf)
 )
 
 
@@ -178,7 +242,12 @@
 ;;----------------------------------
 ;;  Locuri in care nu ai voie sa parchezi (R8-R12)
 ;;  Conteaza doar in cadrul in care obiectul este vazut.
+;;  Interdictiile R8-R11 se aplica de ambele parti ale elementului de drum
+;;  (in fata sau in spate, percepta rel_pos); pozitia apare doar in mesaj.
 ;;----------------------------------
+
+(deffunction AGENT::pozitie (?p)
+    (if (eq ?p behind) then "in spate" else "in fata"))
 
 (defrule AGENT::R8_trecere_de_pietoni
     (declare (salience 80))
@@ -186,10 +255,11 @@
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval crosswalk))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 25))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R8 trecere de pietoni la mai putin de 25 m")))
+                    (bel_pval (str-cat "R8 trecere de pietoni la " ?d " m " (pozitie ?p) " (< 25 m)"))))
 )
 
 (defrule AGENT::R9_intersectie
@@ -198,10 +268,11 @@
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval intersection))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 25))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R9 intersectie la mai putin de 25 m")))
+                    (bel_pval (str-cat "R9 intersectie la " ?d " m " (pozitie ?p) " (< 25 m)"))))
 )
 
 (defrule AGENT::R10_statie_transport_public
@@ -210,10 +281,11 @@
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval bus_stop))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 25))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R10 statie de transport public la mai putin de 25 m")))
+                    (bel_pval (str-cat "R10 statie de transport public la " ?d " m " (pozitie ?p) " (< 25 m)"))))
 )
 
 (defrule AGENT::R11_trecere_cale_ferata
@@ -222,10 +294,11 @@
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval railway_level_crossing))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 50))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R11 trecere la nivel cu calea ferata la mai putin de 50 m")))
+                    (bel_pval (str-cat "R11 trecere la nivel cu calea ferata la " ?d " m " (pozitie ?p) " (< 50 m)"))))
 )
 
 (defrule AGENT::R12_pieton_aproape
@@ -236,7 +309,7 @@
     (test (< ?d 5))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R12 pieton la mai putin de 5 m - masina asteapta")))
+                    (bel_pval (str-cat "R12 pieton la " ?d " m (< 5 m) - masina asteapta"))))
 )
 
 
@@ -287,13 +360,34 @@
     (printout t "            loc potrivit: " ?l " (" ?r ")" crlf)
 )
 
-(defrule AGENT::explica_fara_loc
+; Niciun loc potrivit, cazul 1: nu se vede niciun loc de parcare (drum liber)
+(defrule AGENT::explica_niciun_loc
     (declare (salience -45))
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pname parking-maneuver))
     (not (ag_bel (bel_type moment) (bel_pname suitable_spot)))
+    (not (ag_bel (bel_type moment) (bel_pname isa) (bel_pval parking_spot)))
 =>
-    (printout t "            motiv: nu exista loc potrivit" crlf)
+    (printout t "            motiv: nu se vede niciun loc de parcare" crlf)
+)
+
+; Niciun loc potrivit, cazul 2: se vad locuri, dar niciunul nu e potrivit
+; (R1-R3 nu s-au activat). Se afiseaza motivul pentru fiecare loc vazut.
+(defrule AGENT::explica_loc_nepotrivit
+    (declare (salience -45))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pname parking-maneuver))
+    (not (ag_bel (bel_type moment) (bel_pname suitable_spot)))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname isa) (bel_pval parking_spot))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname status) (bel_pval ?st))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname reserved_for) (bel_pval ?r))
+=>
+    (bind ?motiv
+        (if (eq ?st occupied) then "ocupat"
+         else (if (eq ?r disabled) then "rezervat persoanelor cu dizabilitati, masina nu are card"
+         else (if (eq ?r electric) then "rezervat masinilor electrice, masina nu e electrica"
+         else "nu indeplineste R1-R3"))))
+    (printout t "            motiv: loc " ?l " nepotrivit: " ?motiv crlf)
 )
 
 (defrule AGENT::explica_interdictie

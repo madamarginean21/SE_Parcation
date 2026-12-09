@@ -7,7 +7,7 @@
 (ag_percept
 	(percept_pobj ego)
 	(percept_pname speed)
-	(percept_pval 10)
+	(percept_pval 22)
 )
 
 (ag_percept
@@ -20,54 +20,6 @@
 	(percept_pobj ego)
 	(percept_pname has_disability_card)
 	(percept_pval yes)
-)
-
-(ag_percept
-	(percept_pobj E3)
-	(percept_pname isa)
-	(percept_pval parking_spot)
-)
-
-(ag_percept
-	(percept_pobj E3)
-	(percept_pname status)
-	(percept_pval free)
-)
-
-(ag_percept
-	(percept_pobj E3)
-	(percept_pname reserved_for)
-	(percept_pval electric)
-)
-
-(ag_percept
-	(percept_pobj E3)
-	(percept_pname rel_dist)
-	(percept_pval 12)
-)
-
-(ag_percept
-	(percept_pobj D3)
-	(percept_pname isa)
-	(percept_pval parking_spot)
-)
-
-(ag_percept
-	(percept_pobj D3)
-	(percept_pname status)
-	(percept_pval free)
-)
-
-(ag_percept
-	(percept_pobj D3)
-	(percept_pname reserved_for)
-	(percept_pval disabled)
-)
-
-(ag_percept
-	(percept_pobj D3)
-	(percept_pname rel_dist)
-	(percept_pval 17)
 )
 
 (ag_percept
@@ -85,5 +37,35 @@
 (ag_percept
 	(percept_pobj elem1)
 	(percept_pname rel_dist)
-	(percept_pval 17)
+	(percept_pval 19)
+)
+
+(ag_percept
+	(percept_pobj elem1)
+	(percept_pname rel_pos)
+	(percept_pval behind)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname isa)
+	(percept_pval road_elem)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname has_type)
+	(percept_pval bus_stop)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_dist)
+	(percept_pval 1)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_pos)
+	(percept_pval ahead)
 )

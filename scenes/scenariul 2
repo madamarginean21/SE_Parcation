@@ -1,9 +1,20 @@
 SCENARIUL 2 - locuri rezervate si statie de autobuz
    Masina proprie: neelectrica, CU card de dizabilitati.
+   Pozitii pe drum (de la masina la t1): E1 la 55 m, O1 la 89 m,
+   statie de autobuz la 100 m, D1 la 135 m.
+   D1 este la 35 m dupa statie, in afara zonei de 25 m a R10.
+   Senzorii vad elementele de drum si locurile pana la 30 m.
 
-   t1-t2    drum liber                                    -> interzis (fara loc)
+   t1-t2    drum liber, 42, 40 km/h                       -> interzis (fara loc)
    t3-t6    loc E1 liber, rezervat electrice              -> interzis (loc nepotrivit)
-   t7-t10   loc O1 nerezervat, dar ocupat                 -> interzis (loc nepotrivit)
-   t11-t14  loc D1 pentru dizabilitati + statie la <25 m  -> interzis (R10)
-   t15-t16  loc D1, statia in spate, dar viteza >10 km/h  -> interzis (R14)
+            viteza 35, 32, 30, 28 km/h; E1 la 30, 19, 9, 0 m
+   t7-t8    loc O1 nerezervat, dar ocupat                 -> interzis (loc nepotrivit)
+            viteza 26, 25 km/h; O1 la 25, 17 m; la t8 apare statia la 28 m
+   t9-t10   O1 la 9, 1 m + statie in fata la 20, 12 m     -> interzis (R10, R14)
+            viteza 24, 23 km/h
+   t11-t12  statia la 5 m in fata, apoi 2 m in spate      -> interzis (R10, R14)
+            viteza 22, 21 km/h; niciun loc vizibil
+   t13-t16  loc D1 la 26, 20, 15, 11 m                    -> interzis (R10, R14)
+            statia in spate la 9, 15, 20, 24 m; viteza 20 -> 12 km/h
    t17-t22  loc D1, viteza <= 10 km/h                     -> PERMIS (R2, R13)
+            statia la 27, 30 m in spate (> 25 m); D1 la 8 -> 0 m
