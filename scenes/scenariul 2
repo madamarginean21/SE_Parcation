@@ -7,7 +7,10 @@ SCENARIUL 2 - locuri rezervate si statie de autobuz
    t7-t10   loc O1 nerezervat, dar ocupat                 -> interzis (loc nepotrivit)
             viteza 26, 25, 24, 23 km/h; O1 la 20, 13, 6, 1 m
    t11-t13  loc D1 pentru dizabilitati + statie in fata   -> interzis (R10, R14)
-            viteza 22, 21, 20 km/h; statia la 20, 15, 10 m
-   t14      statia a ramas in spate la 20 m, 18 km/h      -> interzis (R10, R14)
-   t15-t16  loc D1, statia in spate la >25 m, 15, 12 km/h -> interzis (R14)
+            viteza 22, 21, 20 km/h; statia la 19, 10, 1 m; D1 la 51, 42, 33 m
+   t14-t16  statia a ramas in spate la 7, 15, 21 m        -> interzis (R10, R14)
+            viteza 18, 15, 12 km/h; D1 la 25, 17, 11 m
    t17-t22  loc D1, viteza <= 10 km/h                     -> PERMIS (R2, R13)
+            statia la 26 m in spate (> 25 m); D1 la 6 -> 0 m
+
+   D1 este la 32 m dupa statie, deci in afara zonei de 25 m a R10.
