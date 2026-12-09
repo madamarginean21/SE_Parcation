@@ -1,8 +1,8 @@
 SCENARIUL 4 - doua zone de interdictie active in acelasi timp
    Masina proprie: neelectrica, fara card de dizabilitati.
-   Masina incetineste treptat de la 45 km/h (t1) la 0 km/h (t22).
+   Masina incetineste treptat de la 47 km/h (t1) la 0 km/h (t22).
 
-   t1-t2    drum liber, 45 km/h                              -> interzis (fara loc)
+   t1-t2    drum liber, 47, 45 km/h                          -> interzis (fara loc)
    t3       semn "Oprirea interzisa", 40 km/h                -> interzis (R4)
    t4-t6    loc L1 liber, 35-33 km/h                         -> interzis (R4, R14)
    t7       semn "Stationarea interzisa" (ambele zone active)-> interzis (R4, R5)

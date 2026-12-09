@@ -1,7 +1,7 @@
 SCENARIUL 1 - zona cu oprirea interzisa, apoi parcare permisa
    Masina proprie: neelectrica, fara card de dizabilitati.
 
-   t1-t3    drum liber, 40 km/h                         -> interzis (fara loc)
+   t1-t3    drum liber, 44, 42, 40 km/h                 -> interzis (fara loc)
    t4       semn "Oprirea interzisa", 35 km/h           -> interzis (R4)
    t5-t9    loc L1 liber + trecere de pietoni in fata   -> interzis (R4, R8, R14)
             viteza 30, 28, 26, 24, 22 km/h; trecerea la 24, 18, 12, 6, 1 m

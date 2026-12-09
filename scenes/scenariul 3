@@ -1,7 +1,7 @@
 SCENARIUL 3 - stationare interzisa, cale ferata, loc pentru electrice
    Masina proprie: ELECTRICA, fara card de dizabilitati.
 
-   t1-t2    drum liber, 50 km/h                            -> interzis (fara loc)
+   t1-t2    drum liber, 52, 50 km/h                        -> interzis (fara loc)
    t3       semn "Stationarea interzisa"                   -> interzis (R5)
    t4-t7    loc L4 liber + cale ferata in fata             -> interzis (R5, R11, R14)
             viteza 40, 35, 30, 20 km/h; L4 la 30, 20, 10, 0 m;

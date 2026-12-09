@@ -1,10 +1,10 @@
 SCENARIUL 5 - locul se ocupa in timp ce masina se apropie
    Masina proprie: neelectrica, fara card de dizabilitati.
 
-   t1-t2    drum liber                                  -> interzis (fara loc)
+   t1-t2    drum liber, 37, 35 km/h                      -> interzis (fara loc)
    t3-t7    loc L5 liber, masina vine incet (<=10 km/h)  -> PERMIS (R1)
    t8-t10   alta masina ocupa L5                        -> interzis (loc nepotrivit)
-   t11-t13  drum liber                                  -> interzis (fara loc)
+   t11-t13  drum liber, 18, 22, 25 km/h                  -> interzis (fara loc)
    t14-t16  loc L6 liber + trecere de pietoni in spate  -> interzis (R8, R14)
             L6 la 20, 15, 11 m; trecerea la 14, 19, 23 m (sub 25 m)
    t17      L6 la 8 m, trecerea la 26 m, 12 km/h        -> interzis (R14)

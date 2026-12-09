@@ -1,7 +1,7 @@
 SCENARIUL 2 - locuri rezervate si statie de autobuz
    Masina proprie: neelectrica, CU card de dizabilitati.
 
-   t1-t2    drum liber, 40 km/h                           -> interzis (fara loc)
+   t1-t2    drum liber, 42, 40 km/h                       -> interzis (fara loc)
    t3-t6    loc E1 liber, rezervat electrice              -> interzis (loc nepotrivit)
             viteza 35, 32, 30, 28 km/h; E1 la 25, 17, 9, 1 m
    t7-t10   loc O1 nerezervat, dar ocupat                 -> interzis (loc nepotrivit)

@@ -50,11 +50,74 @@
 )
 
 (defrule AGENT::print_speed
-    (declare (salience 90))
+    (declare (salience 91))
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname speed) (bel_pval ?v))
 =>
     (printout t "         viteza = " ?v " km/h" crlf)
+)
+
+;
+; Afisarea a ce percepe masina la cadrul curent (doar informativ,
+; ca fiecare cadru sa se poata distinge in consola)
+;
+
+(deffunction AGENT::denumire (?x)
+    (switch ?x
+        (case crosswalk then "trecere de pietoni")
+        (case intersection then "intersectie")
+        (case bus_stop then "statie de transport public")
+        (case railway_level_crossing then "trecere la nivel cu calea ferata")
+        (case no_stopping then "semn Oprirea interzisa")
+        (case no_parking then "semn Stationarea interzisa")
+        (case end_no_stopping then "semn Sfarsitul interzicerii opririi")
+        (case end_all_restrictions then "semn Incetarea tuturor restrictiilor")
+        (case free then "liber")
+        (case occupied then "ocupat")
+        (case none then "nerezervat")
+        (case disabled then "pentru dizabilitati")
+        (case electric then "pentru electrice")
+        (default (str-cat ?x))))
+
+(defrule AGENT::print_vede_loc
+    (declare (salience 90))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname isa) (bel_pval parking_spot))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname status) (bel_pval ?st))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname reserved_for) (bel_pval ?r))
+    (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname rel_dist) (bel_pval ?d))
+=>
+    (printout t "         vede: loc " ?l " " (denumire ?st) ", " (denumire ?r) ", la " ?d " m" crlf)
+)
+
+(defrule AGENT::print_vede_element
+    (declare (salience 90))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval ?tip))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
+=>
+    (printout t "         vede: " (denumire ?tip) " la " ?d " m " (if (eq ?p behind) then "in spate" else "in fata") crlf)
+)
+
+(defrule AGENT::print_vede_semn
+    (declare (salience 90))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_sign))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval ?tip))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+=>
+    (printout t "         vede: " (denumire ?tip) " la " ?d " m" crlf)
+)
+
+(defrule AGENT::print_vede_pieton
+    (declare (salience 90))
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval pedestrian))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+=>
+    (printout t "         vede: pieton la " ?d " m" crlf)
 )
 
 
