@@ -43,7 +43,7 @@
 (ag_percept
 	(percept_pobj E3)
 	(percept_pname rel_dist)
-	(percept_pval 1)
+	(percept_pval 2)
 )
 
 (ag_percept
@@ -67,5 +67,5 @@
 (ag_percept
 	(percept_pobj D3)
 	(percept_pname rel_dist)
-	(percept_pval 6)
+	(percept_pval 7)
 )

@@ -23,6 +23,30 @@
 )
 
 (ag_percept
+	(percept_pobj O3)
+	(percept_pname isa)
+	(percept_pval parking_spot)
+)
+
+(ag_percept
+	(percept_pobj O3)
+	(percept_pname status)
+	(percept_pval occupied)
+)
+
+(ag_percept
+	(percept_pobj O3)
+	(percept_pname reserved_for)
+	(percept_pval none)
+)
+
+(ag_percept
+	(percept_pobj O3)
+	(percept_pname rel_dist)
+	(percept_pval 0)
+)
+
+(ag_percept
 	(percept_pobj E3)
 	(percept_pname isa)
 	(percept_pval parking_spot)
@@ -43,7 +67,7 @@
 (ag_percept
 	(percept_pobj E3)
 	(percept_pname rel_dist)
-	(percept_pval 4)
+	(percept_pval 5)
 )
 
 (ag_percept
@@ -67,5 +91,5 @@
 (ag_percept
 	(percept_pobj D3)
 	(percept_pname rel_dist)
-	(percept_pval 9)
+	(percept_pval 10)
 )

@@ -5,7 +5,7 @@ SCENARIUL 6 - interdictii succesive, apoi mai multe locuri deodata
    E3 si D3 sunt la peste 25 m de statie si de intersectie.
    Senzorii vad elementele de drum si locurile pana la 30 m.
 
-   t1       drum liber, 40 km/h                         -> interzis (fara loc)
+   t1       intersectie la 30 m in fata, 40 km/h        -> interzis (fara loc, R14)
    t2-t3    intersectie in fata la 20, 11 m             -> interzis (R9, R14)
    t4-t7    intersectie (3 m in fata -> 19 m in spate)   -> interzis (R9, R10, R14)
             + statie in fata la 23, 15, 8, 1 m; viteza 29 -> 22 km/h
@@ -14,3 +14,4 @@ SCENARIUL 6 - interdictii succesive, apoi mai multe locuri deodata
    t13-t14  statia la peste 25 m, 10 si 8 km/h          -> PERMIS (R2 / R3)
    t15-t16  pieton la 4 m, apoi 2 m; masina opreste     -> interzis, asteapta (R12)
    t17-t24  pietonul a plecat, masina parcheaza pe E3   -> PERMIS (R2 / R3)
+            E3 la 6, 5, 4, 3, 2, 1, 0, 0 m; viteza 6 -> 0 km/h
