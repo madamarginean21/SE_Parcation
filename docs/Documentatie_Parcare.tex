@@ -93,17 +93,26 @@ structurat în trei module care se execută ciclic:
         (\texttt{TellDeleteMomentBelifsGetEndTime.clp}).
 \end{itemize}
 
-Modulele MAIN și PERCEPT-MANAGER sunt păstrate nemodificate. Fișierele noi sau modificate față de schelet sunt:
+Modulul MAIN este păstrat nemodificat; în PERCEPT-MANAGER s-a adăugat doar afișarea numelui scenariului
+înainte de primul cadru. Fișierele noi sau modificate față de schelet sunt:
 
 \begin{longtable}{p{5.2cm}p{10cm}}
 \toprule
 \textbf{Fișier} & \textbf{Modificare} \\
 \midrule
 \texttt{DRIVER-AGENT.clp} & Rescris complet: regulile R1--R14 pentru \texttt{parking-maneuver},
-  regula \texttt{end\_of\_scene}, afișarea vitezei și a motivelor deciziei. \\
+  regula \texttt{end\_of\_scene}, afișarea vitezei, a obiectelor văzute în cadru (regulile
+  \texttt{print\_vede\_*}) și a motivelor deciziei. \\
+\texttt{PERCEPT-MANAGER.clp} & Înainte de primul cadru afișează prima linie din
+  \texttt{scenes/scenariul N} (numele scenariului) și directorul de percepții. \\
 \texttt{headers.clp} & Template-ul \texttt{ag\_bel} documentat pentru noile beliefuri, directorul de
-  percepții, constanta \texttt{?*parking-max-speed*} = 10, \texttt{?*ag-measure-time*} = TRUE,
+  percepții (o linie pentru fiecare scenariu), constanta \texttt{?*parking-max-speed*} = 10,
+  \texttt{?*ag-measure-time*} (implicit FALSE),
   \texttt{?*totalNrRules*} mărit (scena se oprește singură prin \texttt{halt}). \\
+\texttt{go} & Fișierul batch care încarcă tot și rulează scenariul ales; afișează și numărul de
+  reguli executate (\texttt{watch statistics}). \\
+\texttt{masoara\_timp.ps1} & Măsoară în milisecunde durata fiecărui scenariu (secțiunea
+  \ref{sec:performanta}). \\
 \texttt{maneuverValidityASK.clp} & Manevra urmărită: \texttt{(ASK parking-maneuver)}. \\
 \texttt{percepts/scene1..6/} & Cele 6 scenarii de test (câte 22--24 de cadre). \\
 \texttt{percepts/scene7..8/} & Scenarii derivate din scenariul 1 (fiecare al 2-lea / al 3-lea cadru). \\
@@ -121,9 +130,12 @@ Modulele MAIN și PERCEPT-MANAGER sunt păstrate nemodificate. Fișierele noi sa
 \end{lstlisting}
 
 \subsection{Rulare}
-Se alege scenariul din \texttt{headers.clp}, de exemplu
-\texttt{(defglobal ?*perceptsDir* = "./percepts/scene1/")}, apoi, din CLIPS / Tictac 6.12:
-\texttt{(batch go)}.
+Se alege scenariul din \texttt{headers.clp}, lăsând necomentată o singură linie, de exemplu
+\texttt{(defglobal ?*perceptsDir* = "./percepts/scene1/")}. Apoi, din directorul proiectului, se
+pornește FuzzyCLIPS (sau CLIPS / Tictac 6.12) și se scrie \texttt{(batch* "go")} (sau
+\texttt{(batch go)}). Fișierul \texttt{go} începe cu \texttt{(clear)}, deci pentru alt scenariu
+se schimbă linia din \texttt{headers.clp} și se rulează din nou aceeași comandă. Comenzile complete,
+inclusiv pentru Linux, sunt în \texttt{RULARE.txt}.
 
 %=====================================================================
 \section{Percepții}
@@ -163,11 +175,36 @@ Toate percepțiile respectă template-ul \texttt{ag\_percept} cu sloturile
  & & \texttt{bus\_stop} & stație de transport public \\
  & & \texttt{railway\_level\_crossing} & trecere la nivel cu calea ferată \\
  & \texttt{rel\_dist} & număr (m) & distanța până la element \\
+ & \texttt{rel\_pos} & \texttt{ahead} | \texttt{behind} & elementul este în fața vehiculului / a rămas în urmă \\
 \midrule
 \texttt{pedestrian1, \ldots} & \texttt{isa} & \texttt{pedestrian} & pieton \\
  & \texttt{rel\_dist} & număr (m) & distanța de la vehicul la pieton \\
 \bottomrule
 \end{longtable}
+
+Prefixele numelor de locuri arată tipul lor în scenarii: \texttt{L} -- loc obișnuit,
+\texttt{D} -- rezervat persoanelor cu dizabilități, \texttt{E} -- rezervat vehiculelor electrice,
+\texttt{O} -- loc ocupat. Agentul nu folosește numele, ci doar valorile \texttt{status} și
+\texttt{reserved\_for}.
+
+Percepția \texttt{rel\_pos} este necesară deoarece legea interzice oprirea atât \emph{înainte}, cât
+și \emph{după} trecere, intersecție, stație sau calea ferată. Regulile R8--R11 se aplică în ambele
+cazuri; \texttt{rel\_pos} apare în motivul afișat (\texttt{in fata} / \texttt{in spate}).
+
+\subsection{Sintaxa unui cadru}
+Un cadru (fișier \texttt{t<n>.clp}) conține câte un fapt \texttt{ag\_percept} pentru fiecare
+proprietate a fiecărui obiect văzut. Exemplu: o intersecție la 8\,m în fața vehiculului:
+\begin{lstlisting}
+(ag_percept (percept_pobj elem2) (percept_pname isa)      (percept_pval road_elem))
+(ag_percept (percept_pobj elem2) (percept_pname has_type) (percept_pval intersection))
+(ag_percept (percept_pobj elem2) (percept_pname rel_dist) (percept_pval 8))
+(ag_percept (percept_pobj elem2) (percept_pname rel_pos)  (percept_pval ahead))
+\end{lstlisting}
+Regula \texttt{percepts\_into\_beliefs} transformă fiecare percepție într-un belief de tip moment:
+\begin{lstlisting}
+(ag_bel (bel_type moment) (bel_pobj elem2) (bel_pname rel_dist) (bel_pval 8))
+\end{lstlisting}
+Viteza vehiculului (\texttt{ego speed}) apare în fiecare cadru al fiecărui scenariu.
 
 \subsection{Beliefuri noi (template \texttt{ag\_bel})}
 
@@ -196,8 +233,9 @@ dispar odată cu percepția care le-a generat.
 \endhead
 \texttt{speed} &
 Citită direct de pe magistrala CAN a vehiculului (senzorii de turație ai roților / odometrie),
-sau estimată din GNSS. Nu necesită percepție vizuală; eroarea senzorilor de viteză ai roților este
-de ordinul a câteva procente. \TODO{referință pentru precizia vitezometrului / CAN} \\
+sau estimată din GNSS. Nu necesită percepție vizuală. Regulamentul UNECE nr.~39 cere ca vitezometrul
+să nu indice niciodată sub viteza reală și cel mult cu 10\,\% + 4\,km/h peste ea~\cite{unece39};
+eroarea este deci în sensul sigur pentru R14 (vehiculul merge cel mult cu viteza afișată). \\
 \texttt{is\_electric}, \texttt{has\_disability\_card} &
 Proprietăți statice ale vehiculului / utilizatorului, cunoscute a priori (configurația vehiculului,
 certificatul de înmatriculare, cardul-legitimație înregistrat în sistem). Nu necesită percepție. \\
@@ -228,12 +266,54 @@ receptoarele de telefon~\cite{gpsgov}, mai bună cu RTK). Alternativ, detecție 
 Detecția pietonilor este o problemă bine studiată; evaluarea de referință (metrica
 \emph{log-average miss rate}) este dată în~\cite{dollar2012pedestrian}. Distanța se obține din
 LiDAR, stereo sau fuziune cameră--LiDAR (benchmark KITTI~\cite{geiger2012kitti}). \\
+\texttt{rel\_pos} &
+Se obține din aceeași detecție ca \texttt{rel\_dist}: semnul coordonatei longitudinale a
+obiectului în sistemul de coordonate al vehiculului (pozitivă -- \texttt{ahead}, negativă --
+\texttt{behind}). Pentru elementele care au rămas în urmă se folosesc camera din spate a
+sistemului surround-view sau poziția din hartă față de poziția GNSS. \\
 toate (alternativă) &
 Modelul multimodal Dolphins~\cite{ma2024dolphins} poate răspunde la întrebări despre scenă
 (prezența unui loc liber, a pietonilor, a semnelor) pornind de la imagini/video din vehicul.
-\TODO{metricile raportate în articol pentru sarcinile relevante} \\
+Nu l-am folosit în experimente; îl menționăm doar ca variantă care înlocuiește mai mulți
+detectori specializați printr-un singur model. \\
 \bottomrule
 \end{longtable}
+
+\subsection{Senzorii presupuși: rază de acțiune și timpi de răspuns}
+
+Scenariile presupun următoarele raze de percepție, folosite consecvent la construirea cadrelor:
+
+\begin{longtable}{p{3.4cm}p{3.2cm}p{2.4cm}p{6cm}}
+\toprule
+\textbf{Senzor} & \textbf{Percepții} & \textbf{Rază în scenarii} & \textbf{Rată de actualizare / timp de răspuns} \\
+\midrule
+\endhead
+Camere frontale și surround-view & locuri, semne, treceri, intersecții, stații, pietoni &
+30\,m (semnele sunt citite la circa 5\,m, la trecerea pe lângă ele) &
+o cameră auto tipică dă 30 de cadre/s (un cadru la $\approx$33\,ms); un detector YOLO procesează
+45 de imagini/s pe GPU ($\approx$22\,ms/imagine)~\cite{redmon2016yolo} \\
+LiDAR / stereo & \texttt{rel\_dist}, \texttt{rel\_pos} pentru obiecte & 30\,m &
+LiDAR-ul Velodyne din KITTI se rotește cu 10\,Hz, deci o nouă scanare la 100\,ms~\cite{geiger2012kitti} \\
+Hartă digitală + GNSS & treceri, intersecții, stații, cale ferată & 50\,m pentru calea
+ferată (anunțată și de indicatoare de avertizare) & poziția GNSS se actualizează de regulă de
+1--10 ori pe secundă, cu precizie de circa 4,9\,m~\cite{gpsgov} \\
+Senzori ultrasonici & spațiul liber din imediata apropiere & câțiva metri & folosiți doar în
+apropierea finală de loc (ultimele cadre) \\
+Magistrala CAN & viteza & -- & valoare disponibilă continuu, fără procesare de imagine \\
+\bottomrule
+\end{longtable}
+
+\textbf{Pasul de timp al scenariilor.} Între două cadre consecutive vehiculul parcurge aproximativ
+$v/3$ metri ($v$ în km/h), adică circa o secundă de mers. Obiectele au poziții fixe pe drum, iar
+distanțele din cadre se calculează din aceste poziții; un obiect apare când intră în raza de
+30\,m (50\,m pentru calea ferată), se apropie și apoi rămâne în urmă (\texttt{rel\_pos}
+devine \texttt{behind}).
+
+\textbf{Lanțul de răspuns.} Între apariția unui obiect și decizia agentului trec: timpul de achiziție
+(cel mult $\approx$100\,ms pentru LiDAR, $\approx$33\,ms pentru cameră), timpul de detecție
+($\approx$22\,ms pentru YOLO) și timpul de decizie al agentului, sub 1\,ms
+(secțiunea~\ref{sec:performanta}). Decizia agentului este deci neglijabilă față de senzori, iar
+întregul lanț ($\approx$0,15\,s) este mult mai scurt decât pasul de circa o secundă dintre cadre.
 
 %=====================================================================
 \section{Regulile implementate}
@@ -246,11 +326,11 @@ Modelul multimodal Dolphins~\cite{ma2024dolphins} poate răspunde la întrebări
 \midrule
 \endhead
 R1 & loc liber, nerezervat & -- \\
-R2 & loc pentru persoane cu dizabilități, doar cu card & Legea 448/2006 privind protecția persoanelor cu handicap \TODO{articolul} \\
-R3 & loc pentru vehicule electrice, doar pentru electrice & \TODO{reglementarea locală / indicatorul adițional} \\
-R4, R6 & zona „Oprirea interzisă” și sfârșitul ei & OUG 195/2002 și Regulamentul de aplicare (HG 1391/2006), art.~142 \TODO{verificați litera} \\
-R5, R7 & zona „Staționarea interzisă” și sfârșitul ei & HG 1391/2006, art.~143 \TODO{verificați litera} \\
-R8 & trecere de pietoni sub 25\,m & HG 1391/2006, art.~142 -- oprirea interzisă pe trecerile pentru pietoni și la mai puțin de 25\,m înainte și după acestea \\
+R2 & loc pentru persoane cu dizabilități, doar cu card & Legea 448/2006 privind protecția persoanelor cu handicap, art.~65 alin.~(2): persoanele cu handicap pot primi un card-legitimație pentru locurile gratuite de parcare~\cite{lege448} \\
+R3 & loc pentru vehicule electrice, doar pentru electrice & nu există o prevedere în OUG 195/2002; rezervarea se face prin regulamentele locale de parcare și se semnalizează cu un panou adițional sub indicatorul „Parcare” \\
+R4, R6 & zona „Oprirea interzisă” și sfârșitul ei & HG 1391/2006, art.~142 lit.~a) -- oprirea voluntară este interzisă în zona de acțiune a indicatorului „Oprirea interzisă”~\cite{hg1391} \\
+R5, R7 & zona „Staționarea interzisă” și sfârșitul ei & HG 1391/2006, art.~143 lit.~b) -- staționarea este interzisă în zona de acțiune a indicatorului „Staționarea interzisă”; lit.~a) o interzice și oriunde este interzisă oprirea~\cite{hg1391} \\
+R8 & trecere de pietoni sub 25\,m & HG 1391/2006, art.~142 lit.~e) -- oprirea interzisă pe trecerile pentru pietoni și la mai puțin de 25\,m înainte și după acestea \\
 R9 & intersecție sub 25\,m & HG 1391/2006, art.~142 -- oprirea interzisă în intersecții și la mai puțin de 25\,m de colțul intersecției \\
 R10 & stație de transport public sub 25\,m & HG 1391/2006, art.~142 -- oprirea interzisă în stații și la mai puțin de 25\,m de acestea \\
 R11 & cale ferată sub 50\,m & HG 1391/2006, art.~142 -- oprirea interzisă la trecerile la nivel cu calea ferată și la mai puțin de 50\,m de acestea \\
@@ -273,10 +353,11 @@ debug condiționate de \texttt{?*ag-in-debug*}. Ordinea este dată de \texttt{sa
 96 & \texttt{time\_start} -- începutul măsurării timpului \\
 95 & \texttt{end\_of\_scene} -- oprește rularea când nu mai există fișier de percepții \\
 93 & \texttt{percepts\_into\_beliefs} -- fiecare percepție devine belief de tip moment \\
-90 & \texttt{print\_speed} \\
+91 & \texttt{print\_speed} -- afișarea vitezei \\
+90 & \texttt{print\_vede\_*} -- afișarea obiectelor văzute (locuri, semne, elemente, pietoni) \\
 89 & \texttt{initCycle-parking} -- parcarea este interzisă implicit \\
 85 & R4--R7 -- actualizarea zonelor (beliefuri fluent) \\
-80 & R1--R3 (locuri potrivite), R8--R12, R14 și zonele active (motive de interdicție) \\
+80 & R1--R3 (locuri potrivite); R8--R12, R14 și zonele active -- motive de interdicție \\
 70 & R13 -- decizia finală \\
 $-45$ & explicarea deciziei (loc ales / motive) \\
 $-50$ & \texttt{tell} -- afișarea deciziei \\
@@ -337,19 +418,26 @@ vehiculul are card:
     (assert (ag_bel (bel_type moment) (bel_pobj ?l) (bel_pname suitable_spot) (bel_pval R2))))
 \end{lstlisting}
 
-\paragraph{Motiv de interdicție momentan (R8).} Condiția de distanță este în LHS, prin \texttt{test}:
+\paragraph{Motiv de interdicție momentan (R8).} Condiția de distanță este în LHS, prin \texttt{test}.
+Regula se aplică indiferent dacă trecerea este în față sau în spate (legea interzice oprirea
+la mai puțin de 25\,m \emph{înainte și după} trecere); \texttt{rel\_pos} apare doar în mesaj:
 \begin{lstlisting}
+(deffunction AGENT::pozitie (?p)
+    (if (eq ?p behind) then "in spate" else "in fata"))
+
 (defrule AGENT::R8_trecere_de_pietoni
     (declare (salience 80))
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname has_type) (bel_pval crosswalk))
     (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_dist) (bel_pval ?d))
+    (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname rel_pos) (bel_pval ?p))
     (test (< ?d 25))
 =>
     (assert (ag_bel (bel_type moment) (bel_pobj ego) (bel_pname parking_prohibited_by)
-                    (bel_pval "R8 trecere de pietoni la mai putin de 25 m"))))
+              (bel_pval (str-cat "R8 trecere de pietoni la " ?d " m " (pozitie ?p) " (< 25 m)")))))
 \end{lstlisting}
+Regulile R9 (intersecție), R10 (stație) și R11 (cale ferată, prag 50\,m) au aceeași formă.
 
 \paragraph{Decizia finală (R13).} Parcarea devine permisă dacă există cel puțin un loc potrivit
 și niciun motiv de interdicție:
@@ -369,33 +457,42 @@ vehiculul are card:
 \section{Scenariile de test}
 
 Fiecare scenariu este o secvență de cadre \texttt{t1.clp}, \texttt{t2.clp}, \ldots{} într-un director
-propriu. Percepțiile sunt consistente în timp: un obiect văzut se apropie, apoi rămâne în urmă,
-iar distanțele evoluează monoton.
+propriu. Percepțiile sunt consistente în timp: obiectele au poziții fixe pe drum, iar distanțele
+din cadre se calculează din aceste poziții și din drumul parcurs de vehicul (circa $v/3$ metri
+între două cadre). Un obiect apare când intră în raza senzorilor (30\,m, respectiv 50\,m pentru
+calea ferată), se apropie și apoi rămâne în urmă. Locurile în care parcarea este permisă sunt
+plasate la peste 25\,m de treceri, intersecții și stații. Viteza apare în fiecare cadru, iar două
+cadre consecutive nu sunt niciodată identice.
 
-\begin{longtable}{p{1.2cm}p{1.2cm}p{12.4cm}}
+\begin{longtable}{p{0.9cm}p{0.9cm}p{10.2cm}p{2.6cm}}
 \toprule
-\textbf{Scen.} & \textbf{Cadre} & \textbf{Descriere} \\
+\textbf{Scen.} & \textbf{Cadre} & \textbf{Descriere} & \textbf{Cadre permise} \\
 \midrule
 \endhead
 1 & 22 & Vehicul neelectric, fără card. Intră într-o zonă cu oprirea interzisă (R4) în care vede
-un loc liber lângă o trecere de pietoni (R8); zona se încheie (R6). Urmează un loc lângă o
-intersecție (R9), apoi locul L2, unde parcarea devine permisă abia când viteza scade la 10\,km/h
-(R14, apoi R1+R13). Un pieton apropiat suspendă temporar manevra (R12). \\
+locul L1 lângă o trecere de pietoni (R8); urmează o intersecție (R9), iar zona se încheie (R6).
+Locul L3 este prea aproape de intersecție (R9). La locul L2 parcarea devine permisă când viteza
+scade la 10\,km/h (R14, apoi R1+R13). Un pieton apropiat suspendă manevra două cadre (R12). &
+t17, t20--t22 \\
 2 & 22 & Vehicul neelectric, cu card de dizabilități. Trece pe lângă un loc pentru electrice
-(nepotrivit) și un loc ocupat, apoi găsește un loc pentru persoane cu dizabilități lângă o
-stație de autobuz (R10). După ce stația rămâne în urmă și viteza scade, parcarea este permisă (R2). \\
-3 & 24 & Vehicul electric, fără card. Zonă cu staționarea interzisă (R5) cu un loc liber lângă
-o trecere la nivel cu calea ferată (R11, aplicat până la 50\,m). Indicatorul „Încetarea tuturor
-restricțiilor” încheie zona (R7). Locul pentru dizabilități nu e potrivit, cel pentru electrice
-este lângă o trecere de pietoni (R8); în final parcarea pe locul E2 e permisă (R3). \\
-4 & 22 & Două zone de interdicție active simultan (R4 și R5), încheiate în același cadru de
-„Încetarea tuturor restricțiilor” (R6 și R7). Apoi un loc liber, permis după reducerea vitezei. \\
-5 & 23 & Locul L5 este liber și parcarea e permisă, dar un alt vehicul îl ocupă înainte (locul
-devine nepotrivit). Locul următor e lângă o trecere de pietoni (R8); după ce trecerea rămâne la
-peste 25\,m și viteza scade, parcarea e permisă. \\
-6 & 24 & Vehicul electric și cu card: mai multe locuri potrivite simultan (E3 prin R3, D3 prin R2).
-Interdicțiile apar succesiv: pieton (R12), intersecție (R9), intersecție + pieton, stație (R10);
-la final parcarea este permisă. \\
+(nepotrivit) și un loc ocupat, apoi pe lângă o stație de autobuz (R10). Locul D1 pentru persoane cu
+dizabilități este la 35\,m după stație; după ce stația rămâne la peste 25\,m și viteza scade,
+parcarea este permisă (R2). & t17--t22 \\
+3 & 24 & Vehicul electric, fără card. Zonă cu staționarea interzisă (R5) cu locul L4 lângă o
+trecere la nivel cu calea ferată (R11, aplicat până la 50\,m, în față și în spate). Indicatorul
+„Încetarea tuturor restricțiilor” încheie zona (R7). Locul D2 pentru dizabilități nu e potrivit;
+locul E2 pentru electrice devine permis după ce trecerea de pietoni rămâne la peste 25\,m (R3). &
+t20--t24 \\
+4 & 22 & Două zone de interdicție active simultan (R4 și R5), cu câte un loc liber în fiecare,
+încheiate în același cadru de „Încetarea tuturor restricțiilor” (R6 și R7). Apoi locul L3, permis
+după reducerea vitezei (R1). & t18--t22 \\
+5 & 23 & Locul L5 este liber și parcarea e permisă (vehiculul vine încet), dar un alt vehicul îl
+ocupă înainte (locul devine nepotrivit). Locul L6 este după o trecere de pietoni (R8); după ce
+trecerea rămâne la peste 25\,m și viteza scade, parcarea este permisă. & t3--t7, t18--t23 \\
+6 & 24 & Vehicul electric și cu card. Interdicțiile apar succesiv: intersecție (R9), intersecție și
+stație (R9, R10), stație (R10). Apoi mai multe locuri potrivite simultan (E3 prin R3, D3 prin R2);
+un pieton (R12) oprește vehiculul două cadre, după care acesta parchează pe E3. &
+t13--t14, t17--t24 \\
 \bottomrule
 \end{longtable}
 
@@ -404,128 +501,164 @@ motive de interdicție.
 
 \subsection{Exemple de cadre}
 
-\paragraph{Scenariul 1, \texttt{t17.clp}} -- locul L2 liber, nerezervat, viteză 10\,km/h $\Rightarrow$ \texttt{allowed}:
+Pentru claritate, fiecare percepție este scrisă pe o singură linie; în fișiere, sloturile sunt pe
+linii separate.
+
+\paragraph{Scenariul 1, \texttt{t17.clp}} -- locul L2 liber, nerezervat, la 6\,m, viteză 10\,km/h,
+intersecția la 28\,m în spate $\Rightarrow$ \texttt{allowed} (R1, R13):
 \begin{lstlisting}
 (ag_percept (percept_pobj ego) (percept_pname isa) (percept_pval vehicle))
 (ag_percept (percept_pobj ego) (percept_pname speed) (percept_pval 10))
 (ag_percept (percept_pobj ego) (percept_pname is_electric) (percept_pval no))
 (ag_percept (percept_pobj ego) (percept_pname has_disability_card) (percept_pval no))
+(ag_percept (percept_pobj elem2) (percept_pname isa) (percept_pval road_elem))
+(ag_percept (percept_pobj elem2) (percept_pname has_type) (percept_pval intersection))
+(ag_percept (percept_pobj elem2) (percept_pname rel_dist) (percept_pval 28))
+(ag_percept (percept_pobj elem2) (percept_pname rel_pos) (percept_pval behind))
 (ag_percept (percept_pobj L2) (percept_pname isa) (percept_pval parking_spot))
 (ag_percept (percept_pobj L2) (percept_pname status) (percept_pval free))
 (ag_percept (percept_pobj L2) (percept_pname reserved_for) (percept_pval none))
 (ag_percept (percept_pobj L2) (percept_pname rel_dist) (percept_pval 6))
 \end{lstlisting}
 
-\paragraph{Scenariul 2, \texttt{t11.clp}} -- loc D1 potrivit (card), dar stație de autobuz la 20\,m și viteză 20\,km/h $\Rightarrow$ \texttt{prohibited} (R10, R14):
+\paragraph{Scenariul 2, \texttt{t13.clp}} -- loc D1 potrivit (card), dar stația de autobuz la 9\,m în
+spate și viteză 20\,km/h $\Rightarrow$ \texttt{prohibited} (R10, R14):
 \begin{lstlisting}
 (ag_percept (percept_pobj ego) (percept_pname speed) (percept_pval 20))
 (ag_percept (percept_pobj ego) (percept_pname has_disability_card) (percept_pval yes))
+(ag_percept (percept_pobj elem1) (percept_pname isa) (percept_pval road_elem))
+(ag_percept (percept_pobj elem1) (percept_pname has_type) (percept_pval bus_stop))
+(ag_percept (percept_pobj elem1) (percept_pname rel_dist) (percept_pval 9))
+(ag_percept (percept_pobj elem1) (percept_pname rel_pos) (percept_pval behind))
 (ag_percept (percept_pobj D1) (percept_pname isa) (percept_pval parking_spot))
 (ag_percept (percept_pobj D1) (percept_pname status) (percept_pval free))
 (ag_percept (percept_pobj D1) (percept_pname reserved_for) (percept_pval disabled))
-(ag_percept (percept_pobj D1) (percept_pname rel_dist) (percept_pval 30))
-(ag_percept (percept_pobj elem1) (percept_pname isa) (percept_pval road_elem))
-(ag_percept (percept_pobj elem1) (percept_pname has_type) (percept_pval bus_stop))
-(ag_percept (percept_pobj elem1) (percept_pname rel_dist) (percept_pval 20))
+(ag_percept (percept_pobj D1) (percept_pname rel_dist) (percept_pval 26))
 \end{lstlisting}
 
-\paragraph{Scenariul 3, \texttt{t4.clp}} -- în zona cu staționarea interzisă, cale ferată la 45\,m $\Rightarrow$ \texttt{prohibited} (R5, R11, R14):
+\paragraph{Scenariul 3, \texttt{t5.clp}} -- în zona cu staționarea interzisă, calea ferată la 28\,m în
+față, locul L4 la 18\,m, viteză 35\,km/h $\Rightarrow$ \texttt{prohibited} (R5, R11, R14):
 \begin{lstlisting}
-(ag_percept (percept_pobj ego) (percept_pname speed) (percept_pval 40))
+(ag_percept (percept_pobj ego) (percept_pname speed) (percept_pval 35))
 (ag_percept (percept_pobj ego) (percept_pname is_electric) (percept_pval yes))
+(ag_percept (percept_pobj elem1) (percept_pname isa) (percept_pval road_elem))
+(ag_percept (percept_pobj elem1) (percept_pname has_type) (percept_pval railway_level_crossing))
+(ag_percept (percept_pobj elem1) (percept_pname rel_dist) (percept_pval 28))
+(ag_percept (percept_pobj elem1) (percept_pname rel_pos) (percept_pval ahead))
 (ag_percept (percept_pobj L4) (percept_pname isa) (percept_pval parking_spot))
 (ag_percept (percept_pobj L4) (percept_pname status) (percept_pval free))
 (ag_percept (percept_pobj L4) (percept_pname reserved_for) (percept_pval none))
-(ag_percept (percept_pobj elem1) (percept_pname isa) (percept_pval road_elem))
-(ag_percept (percept_pobj elem1) (percept_pname has_type) (percept_pval railway_level_crossing))
-(ag_percept (percept_pobj elem1) (percept_pname rel_dist) (percept_pval 45))
+(ag_percept (percept_pobj L4) (percept_pname rel_dist) (percept_pval 18))
 \end{lstlisting}
 
-\paragraph{Scenariul 4, \texttt{t12.clp}} -- indicatorul „Încetarea tuturor restricțiilor” închide ambele zone (R6, R7):
+\paragraph{Scenariul 4, \texttt{t12.clp}} -- indicatorul „Încetarea tuturor restricțiilor” închide
+ambele zone (R6, R7); viteza este încă 27\,km/h $\Rightarrow$ \texttt{prohibited} (R14, niciun loc):
 \begin{lstlisting}
+(ag_percept (percept_pobj ego) (percept_pname speed) (percept_pval 27))
 (ag_percept (percept_pobj sign1) (percept_pname isa) (percept_pval road_sign))
 (ag_percept (percept_pobj sign1) (percept_pname has_type) (percept_pval end_all_restrictions))
 (ag_percept (percept_pobj sign1) (percept_pname rel_dist) (percept_pval 5))
 \end{lstlisting}
 
-\paragraph{Scenariul 5, \texttt{t8.clp}} -- locul L5 a fost ocupat de alt vehicul $\Rightarrow$ \texttt{prohibited} (nu există loc potrivit):
+\paragraph{Scenariul 5, \texttt{t8.clp}} -- locul L5 a fost ocupat de alt vehicul $\Rightarrow$
+\texttt{prohibited} (nu există loc potrivit), deși viteza este de doar 5\,km/h:
 \begin{lstlisting}
+(ag_percept (percept_pobj ego) (percept_pname speed) (percept_pval 5))
 (ag_percept (percept_pobj L5) (percept_pname isa) (percept_pval parking_spot))
 (ag_percept (percept_pobj L5) (percept_pname status) (percept_pval occupied))
 (ag_percept (percept_pobj L5) (percept_pname reserved_for) (percept_pval none))
-(ag_percept (percept_pobj L5) (percept_pname rel_dist) (percept_pval 5))
+(ag_percept (percept_pobj L5) (percept_pname rel_dist) (percept_pval 8))
 \end{lstlisting}
 
-\paragraph{Scenariul 6, \texttt{t8.clp}} -- două locuri potrivite, dar intersecție la 15\,m și pieton la 3\,m $\Rightarrow$ \texttt{prohibited} (R9, R12):
+\paragraph{Scenariul 6, \texttt{t15.clp}} -- două locuri potrivite (E3, D3), dar un pieton la 4\,m
+$\Rightarrow$ \texttt{prohibited} (R12):
 \begin{lstlisting}
+(ag_percept (percept_pobj ego) (percept_pname speed) (percept_pval 5))
+(ag_percept (percept_pobj ego) (percept_pname is_electric) (percept_pval yes))
+(ag_percept (percept_pobj ego) (percept_pname has_disability_card) (percept_pval yes))
 (ag_percept (percept_pobj E3) (percept_pname reserved_for) (percept_pval electric))
+(ag_percept (percept_pobj E3) (percept_pname rel_dist) (percept_pval 8))
 (ag_percept (percept_pobj D3) (percept_pname reserved_for) (percept_pval disabled))
-(ag_percept (percept_pobj elem1) (percept_pname has_type) (percept_pval intersection))
-(ag_percept (percept_pobj elem1) (percept_pname rel_dist) (percept_pval 15))
+(ag_percept (percept_pobj D3) (percept_pname rel_dist) (percept_pval 13))
 (ag_percept (percept_pobj pedestrian1) (percept_pname isa) (percept_pval pedestrian))
-(ag_percept (percept_pobj pedestrian1) (percept_pname rel_dist) (percept_pval 3))
+(ag_percept (percept_pobj pedestrian1) (percept_pname rel_dist) (percept_pval 4))
 \end{lstlisting}
-(Pentru scenariile 2, 3, 5 și 6 au fost omise din listare liniile care descriu vehiculul propriu
-și sunt identice cu cele din cadrele vecine.)
+(Pentru scenariile 2--6 au fost omise din listare liniile care sunt identice cu cele din cadrele
+vecine: proprietățile fixe ale vehiculului și, la scenariul 6, \texttt{isa} și \texttt{status}
+pentru E3 și D3, precum și locul ocupat O3.)
 
 %=====================================================================
 \section{Ieșirea programului}
 
-Pentru fiecare cadru, programul afișează timpul curent, viteza vehiculului, eventualele schimbări de
-zonă (R4--R7), explicația deciziei, decizia propriu-zisă și, dacă \texttt{?*ag-measure-time*} este
-TRUE, timpul de decizie. Liniile \texttt{AGENT parking-maneuver allowed|prohibited} sunt decizia
-cerută; liniile \texttt{loc potrivit:} și \texttt{motiv:} justifică decizia.
+Înainte de primul cadru se afișează numele scenariului (prima linie din \texttt{scenes/}).
+Pentru fiecare cadru, programul afișează timpul curent, viteza vehiculului, obiectele văzute
+(liniile \texttt{vede:}), eventualele schimbări de zonă (R4--R7), explicația deciziei și decizia
+propriu-zisă. Liniile \texttt{AGENT parking-maneuver allowed|prohibited} sunt decizia cerută;
+liniile \texttt{loc potrivit:} și \texttt{motiv:} justifică decizia.
 
 Mai jos este ieșirea reală a programului pentru câteva cadre reprezentative din scenariul 1
-(rulare cu \texttt{(batch go)}; cadrele omise sunt marcate cu \texttt{...}):
+(cadrele omise sunt marcate cu \texttt{...}):
 
 \begin{lstlisting}
+   ===================================================
+   SCENARIUL 1 - zona cu oprirea interzisa, apoi parcare permisa
+   perceptii din ./percepts/scene1/
+   ===================================================
+   ...
    PERCEPT-MANAGER: timp = 4
          viteza = 35 km/h
+         vede: semn Oprirea interzisa la 5 m
          [R4] intra in zona cu oprirea interzisa
             motiv: R14 viteza prea mare pentru parcare (35 km/h > 10 km/h)
             motiv: R4 zona cu oprirea interzisa
-            motiv: nu exista loc potrivit
+            motiv: nu se vede niciun loc de parcare
          AGENT parking-maneuver prohibited
-            <M> AGENT Decision time: 0.0 sec.
    PERCEPT-MANAGER: timp = 5
          viteza = 30 km/h
+         vede: trecere de pietoni la 24 m in fata
+         vede: loc L1 liber, nerezervat, la 30 m
             motiv: R4 zona cu oprirea interzisa
-            motiv: R8 trecere de pietoni la mai putin de 25 m
+            motiv: R8 trecere de pietoni la 24 m in fata (< 25 m)
             motiv: R14 viteza prea mare pentru parcare (30 km/h > 10 km/h)
          AGENT parking-maneuver prohibited
-            <M> AGENT Decision time: 0.0 sec.
    ...
    PERCEPT-MANAGER: timp = 10
-         viteza = 30 km/h
+         viteza = 25 km/h
+         vede: semn Sfarsitul interzicerii opririi la 5 m
+         vede: trecere de pietoni la 8 m in spate
+         vede: intersectie la 8 m in fata
+         vede: loc L3 liber, nerezervat, la 23 m
          [R6] zona cu oprirea interzisa s-a terminat
-            motiv: R8 trecere de pietoni la mai putin de 25 m
-            motiv: R14 viteza prea mare pentru parcare (30 km/h > 10 km/h)
-            motiv: nu exista loc potrivit
+            motiv: R9 intersectie la 8 m in fata (< 25 m)
+            motiv: R8 trecere de pietoni la 8 m in spate (< 25 m)
+            motiv: R14 viteza prea mare pentru parcare (25 km/h > 10 km/h)
          AGENT parking-maneuver prohibited
-            <M> AGENT Decision time: 0.0 sec.
    ...
    PERCEPT-MANAGER: timp = 16
          viteza = 12 km/h
+         vede: intersectie la 26 m in spate
+         vede: loc L2 liber, nerezervat, la 8 m
             motiv: R14 viteza prea mare pentru parcare (12 km/h > 10 km/h)
          AGENT parking-maneuver prohibited
-            <M> AGENT Decision time: 0.0 sec.
    PERCEPT-MANAGER: timp = 17
          viteza = 10 km/h
+         vede: intersectie la 28 m in spate
+         vede: loc L2 liber, nerezervat, la 6 m
             loc potrivit: L2 (R1)
          AGENT parking-maneuver allowed
-            <M> AGENT Decision time: 0.0 sec.
    PERCEPT-MANAGER: timp = 18
          viteza = 5 km/h
-            motiv: R12 pieton la mai putin de 5 m - masina asteapta
+         vede: pieton la 3 m
+         vede: intersectie la 30 m in spate
+         vede: loc L2 liber, nerezervat, la 4 m
+            motiv: R12 pieton la 3 m (< 5 m) - masina asteapta
          AGENT parking-maneuver prohibited
-            <M> AGENT Decision time: 0.0 sec.
    ...
    PERCEPT-MANAGER: timp = 20
          viteza = 5 km/h
+         vede: loc L2 liber, nerezervat, la 3 m
             loc potrivit: L2 (R1)
          AGENT parking-maneuver allowed
-            <M> AGENT Decision time: 0.0 sec.
    ...
    === Sfarsitul scenei (22 cadre) ===
 \end{lstlisting}
@@ -534,26 +667,25 @@ Interpretarea cadrelor afișate:
 \begin{itemize}[nosep]
   \item \textbf{t4} -- apare indicatorul „Oprirea interzisă”: regula R4 creează beliefful fluent
         \texttt{no-stopping-zone}. Parcarea este interzisă din trei motive: viteza prea mare (R14),
-        zona interzisă (R4) și lipsa unui loc liber.
+        zona interzisă (R4) și lipsa unui loc de parcare.
   \item \textbf{t5} -- apare locul L1, dar zona R4 este încă activă (beliefful fluent persistă, deși
-        indicatorul nu mai este văzut), trecerea de pietoni este la mai puțin de 25\,m (R8), iar
-        viteza este încă 30\,km/h (R14).
-  \item \textbf{t10} -- indicatorul de sfârșit închide zona (R6); rămân motivele R8 și R14, iar
-        locul L1 a rămas în urmă.
-  \item \textbf{t16} -- locul L2 este potrivit și nu mai există alte interdicții; singurul motiv
-        rămas este viteza de 12\,km/h (R14).
+        indicatorul nu mai este văzut), trecerea de pietoni este la mai puțin de 25\,m în față (R8),
+        iar viteza este încă 30\,km/h (R14).
+  \item \textbf{t10} -- indicatorul de sfârșit închide zona (R6). Trecerea a rămas în spate, dar este
+        încă la mai puțin de 25\,m (R8), iar intersecția este la 8\,m în față (R9). Locul L3 se vede,
+        dar parcarea rămâne interzisă.
+  \item \textbf{t16} -- intersecția a rămas la 26\,m în spate, deci R9 nu se mai aplică; locul L2 este
+        potrivit, iar singurul motiv rămas este viteza de 12\,km/h (R14).
   \item \textbf{t17} -- viteza a scăzut la 10\,km/h: locul L2 este potrivit prin R1, nu există niciun
         motiv de interdicție, deci R13 schimbă decizia în \texttt{allowed}.
   \item \textbf{t18} -- un pieton la 3\,m (R12) suspendă manevra; decizia redevine
-        \texttt{prohibited}.
+        \texttt{prohibited}. La t19 vehiculul oprește (0\,km/h).
   \item \textbf{t20} -- pietonul a plecat, deci parcarea este din nou permisă.
 \end{itemize}
 
 Rularea se oprește singură după ultimul cadru (regula \texttt{end\_of\_scene}). Toate cele 8
 scenarii au fost rulate, iar deciziile obținute coincid cu cele așteptate din directorul
-\texttt{scenes/}. Valoarea \texttt{0.0 sec.} pentru timpul de decizie se datorează rezoluției
-ceasului în mediul de rulare folosit; măsurătorile de performanță sunt prezentate în secțiunea
-dedicată.
+\texttt{scenes/}.
 
 %=====================================================================
 \section{Testare pe scenarii noi / extinse}
@@ -562,80 +694,105 @@ Ca la exercițiul 9.3, din scenariul 1 au fost derivate două secvențe noi, pri
 \texttt{percepts/scene7/} (fiecare al 2-lea cadru: t2, t4, \ldots, t22, renumerotate t1--t11) și
 \texttt{percepts/scene8/} (fiecare al 3-lea cadru: t1, t4, \ldots, t22, renumerotate t1--t8).
 Deciziile așteptate sunt descrise în \texttt{scenes/scenariul 7} și \texttt{scenes/scenariul 8}.
+Tabelul de mai jos arată, pentru fiecare cadru păstrat din scenariul 1, cadrul corespunzător din
+secvențele derivate.
 
 \begin{center}
-\begin{tabular}{cclll}
+\begin{tabular}{cccll}
 \toprule
-\textbf{s7} & \textbf{s8} & \textbf{Cadru sursă (s1)} & \textbf{Situație} & \textbf{Decizie așteptată} \\
+\textbf{s1} & \textbf{s7} & \textbf{s8} & \textbf{Situație} & \textbf{Decizie} \\
 \midrule
-t1 & t1 & t2 / t1 & drum liber, 40 km/h & prohibited (fără loc, R14) \\
-t2 & t2 & t4 & „Oprirea interzisă” & prohibited (R4, R14) \\
-t3 & t3 & t6 / t7 & L1 + trecere de pietoni & prohibited (R4, R8, R14) \\
-t4 & -- & t8 & L1 + trecere de pietoni & prohibited (R4, R8, R14) \\
-t5 & t4 & t10 & sfârșitul zonei (R6) & prohibited (fără loc, R8, R14) \\
-t6 & t5 & t12 / t13 & L3 + intersecție & prohibited (R9, R14) \\
-t7 & -- & t14 & L3 + intersecție & prohibited (R9, R14) \\
-t8 & t6 & t16 & L2, 12 km/h & prohibited (R14) \\
-t9 & t7 & t18 / t19 & L2, pieton apropiat & prohibited (R12) \\
-t10 & -- & t20 & L2, pietonul a plecat & allowed (R1, R13) \\
-t11 & t8 & t22 & L2, mașina oprește & allowed (R1, R13) \\
+t1  & --  & t1 & drum liber, 44\,km/h & prohibited (fără loc, R14) \\
+t2  & t1  & -- & drum liber, 42\,km/h & prohibited (fără loc, R14) \\
+t4  & t2  & t2 & „Oprirea interzisă” & prohibited (R4, R14) \\
+t6  & t3  & -- & L1 + trecere la 18\,m în față & prohibited (R4, R8, R14) \\
+t7  & --  & t3 & L1 + trecere la 12\,m în față & prohibited (R4, R8, R14) \\
+t8  & t4  & -- & L1 + trecere + intersecție & prohibited (R4, R8, R9, R14) \\
+t10 & t5  & t4 & sfârșitul zonei (R6), L3 & prohibited (R8, R9, R14) \\
+t12 & t6  & -- & L3, L2; trecere și intersecție în spate & prohibited (R8, R9, R14) \\
+t13 & --  & t5 & L3, L2; intersecție la 10\,m în spate & prohibited (R9, R14) \\
+t14 & t7  & -- & L2; intersecție la 16\,m în spate & prohibited (R9, R14) \\
+t16 & t8  & t6 & L2, 12\,km/h & prohibited (R14) \\
+t18 & t9  & -- & L2, pieton la 3\,m & prohibited (R12) \\
+t19 & --  & t7 & L2, pieton la 2\,m, vehicul oprit & prohibited (R12) \\
+t20 & t10 & -- & L2, pietonul a plecat & allowed (R1, R13) \\
+t22 & t11 & t8 & L2, vehiculul a parcat & allowed (R1, R13) \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Observații: în ambele secvențe se păstrează cadrele cu indicatoarele de început (s1/t4) și de
-sfârșit (s1/t10) ale zonei cu oprirea interzisă, deci beliefurile fluent (R4/R6) se comportă la
-fel ca în scenariul original. Cadrul s1/t17, primul în care parcarea era permisă, nu apare în
-nicio secvență derivată, așa că prima decizie \texttt{allowed} apare mai târziu. Dacă eșantionarea
-ar elimina cadrul cu indicatorul de sfârșit, fluentul ar rămâne activ și decizia ar diverge de
-scenariul original; aceasta este o limită a modelului bazat pe cadre discrete.
-
-La rulare, ambele secvențe derivate au produs exact deciziile din tabelul de mai sus: în
-\texttt{scene7} parcarea este permisă la t10 și t11, iar în \texttt{scene8} la t8.
+Observații:
+\begin{itemize}[nosep]
+  \item În ambele secvențe se păstrează cadrele cu indicatoarele de început (s1/t4) și de sfârșit
+        (s1/t10) ale zonei cu oprirea interzisă, deci beliefurile fluent (R4/R6) se comportă la fel
+        ca în scenariul original. Dacă eșantionarea ar elimina cadrul cu indicatorul de sfârșit,
+        fluentul ar rămâne activ și decizia ar diverge de scenariul original; aceasta este o limită
+        a modelului bazat pe cadre discrete.
+  \item Cadrul s1/t17, primul în care parcarea era permisă, nu apare în nicio secvență derivată, așa
+        că prima decizie \texttt{allowed} apare mai târziu (s7/t10, s8/t8).
+  \item Pietonul apare în scenariul 1 doar în două cadre (t18, t19), deci fiecare secvență derivată
+        îl vede o singură dată: scene7 nu conține cadrul în care vehiculul stă oprit, iar scene8 nu
+        conține cadrul în care pietonul a plecat. Decizia rămâne corectă în fiecare cadru primit,
+        dar evenimentele scurte se văd doar parțial când senzorii trimit date mai rar.
+  \item La rulare, ambele secvențe derivate au produs exact deciziile din tabel: în \texttt{scene7}
+        parcarea este permisă la t10 și t11, iar în \texttt{scene8} la t8.
+\end{itemize}
 
 %=====================================================================
 \section{Performanța}
+\label{sec:performanta}
 
-Am măsurat cât durează decizia agentului pentru un cadru, folosind funcția CLIPS \texttt{(time)}
-(switch-ul \texttt{?*ag-measure-time*} = TRUE din \texttt{headers.clp}). Fiecare scenariu a fost
-rulat de 5 ori; pentru fiecare cadru s-au calculat media și abaterea standard, ca în
-\texttt{MedieStandDev.xlsx}. Valorile pe fiecare cadru sunt în folderul \texttt{masuratori/}.
+Funcția \texttt{(time)} din FuzzyCLIPS are pe Windows rezoluția de o secundă, iar o decizie durează
+sub o milisecundă, deci timpul afișat cu \texttt{?*ag-measure-time*} = TRUE este mereu
+\texttt{0.0 sec.} De aceea timpul a fost măsurat din afara CLIPS, cu scriptul
+\texttt{masoara\_timp.ps1}: fiecare scenariu este rulat de 20 de ori (încărcarea fișierelor +
+toate cadrele), cu ieșirea ignorată, iar din timpul mediu se scade timpul de pornire al
+FuzzyCLIPS, măsurat separat (19\,ms).
 
-Mediul de test: AMD Ryzen 5 7540U, Ubuntu 26.04.1 (WSL), CLIPS 6.30.
+Mediul de test: Intel Core i3-1115G4 (3,0\,GHz), Windows 11, FuzzyCLIPS 6.4 (64 de biți).
 
 \begin{center}
 \begin{tabular}{lccc}
 \toprule
-\textbf{Scenariu} & \textbf{Cadre} & \textbf{Timp mediu (ms)} & \textbf{Abatere std. (ms)} \
+\textbf{Scenariu} & \textbf{Cadre} & \textbf{Timp scenariu (ms)} & \textbf{Timp pe cadru (ms)} \\
 \midrule
-1 & 22 & 0.161 & 0.036 \
-2 & 22 & 0.190 & 0.044 \
-3 & 24 & 0.194 & 0.056 \
-4 & 22 & 0.171 & 0.047 \
-5 & 23 & 0.177 & 0.049 \
-6 & 24 & 0.217 & 0.065 \
-7 (derivat din 1) & 11 & 0.209 & 0.063 \
-8 (derivat din 1) & 8 & 0.221 & 0.070 \
+1 & 22 & 13 & 0,59 \\
+2 & 22 & 12 & 0,55 \\
+3 & 24 & 15 & 0,62 \\
+4 & 22 & 11 & 0,50 \\
+5 & 23 & 13 & 0,57 \\
+6 & 24 & 18 & 0,75 \\
+7 (derivat din 1) & 11 & 13 & 1,18 \\
+8 (derivat din 1) & 8 & 9 & 1,12 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \textbf{Concluzii:}
 \begin{itemize}[nosep]
-  \item O decizie durează sub o milisecundă (în medie 0,16--0,22\,ms), deci agentul poate lua
-        decizia la fiecare cadru venit de la cameră, fără întârziere.
-  \item Scenariul 6 este cel mai lent, pentru că mașina vede mai multe obiecte deodată (mai multe
-        locuri, pietoni, intersecție), deci se aplică mai multe reguli.
-  \item Diferențele dintre rulări sunt mici în valoare absolută și se datorează sistemului de
-        operare, nu regulilor.
+  \item Timpul pe cadru include și încărcarea celor 8 fișiere ale agentului, care se face o singură
+        dată pe scenariu; valorile sunt deci o limită superioară. Chiar și așa, o decizie durează
+        sub o milisecundă, mult sub intervalul dintre două cadre de cameră ($\approx$33\,ms) sau
+        două scanări LiDAR (100\,ms). Agentul poate lua decizia la fiecare cadru primit de la senzori,
+        fără întârziere.
+  \item Scenariile 7 și 8 au timp pe cadru mai mare doar pentru că încărcarea fișierelor se împarte
+        la mai puține cadre.
+  \item Scenariul 6 este cel mai lent, pentru că vehiculul vede mai multe obiecte deodată (trei
+        locuri, intersecție, stație, pieton), deci se aplică mai multe reguli.
+  \item Diferențele dintre rulări se datorează sistemului de operare, nu regulilor.
 \end{itemize}
+
+Pentru o măsurare pe fiecare cadru cu \texttt{(time)} este nevoie de un ceas cu rezoluție mai bună
+(de exemplu CLIPS 6.30 pe Linux) și de \texttt{?*ag-measure-time*} = TRUE în \texttt{headers.clp};
+scriptul \texttt{masuratori/masuratori\_wsl.sh} face acest lucru sub WSL.
 
 %=====================================================================
 \section{Limitele sistemului și posibilități de îmbunătățire}
 
 \begin{itemize}
-  \item \textbf{Distanțe fără direcție.} \texttt{rel\_dist} este o distanță absolută; legea vorbește
-        de „înainte și după” trecere/intersecție, iar sistemul nu distinge cele două cazuri.
+  \item \textbf{Distanța față de intersecție.} Legea măsoară cei 25\,m de la colțul intersecției;
+        percepția \texttt{rel\_dist} dă o singură distanță până la intersecție, fără lățimea ei.
+        Direcția (\texttt{rel\_pos}) este percepută, iar R8--R11 se aplică în ambele sensuri.
   \item \textbf{Sfârșitul zonelor.} Zonele R4/R5 se încheie doar la indicatorul de sfârșit sau
         „Încetarea tuturor restricțiilor”; în realitate, zona de acțiune a acestor indicatoare se
         încheie și la prima intersecție. Se poate adăuga o regulă care șterge fluentul la R9.
@@ -649,6 +806,9 @@ Mediul de test: AMD Ryzen 5 7540U, Ubuntu 26.04.1 (WSL), CLIPS 6.30.
         perceput; un belief fluent pentru locurile văzute recent ar permite revenirea la ele.
   \item \textbf{Pragul de viteză} (10\,km/h) și distanța față de pietoni (5\,m) sunt alese
         convențional, nu prevăzute de lege.
+  \item \textbf{Frecvența cadrelor.} Agentul decide doar pe baza cadrului curent; dacă senzorii trimit
+        date rar (scenariile 7 și 8), evenimentele scurte, ca un pieton care traversează, pot fi
+        văzute doar parțial.
 \end{itemize}
 
 %=====================================================================
@@ -710,6 +870,13 @@ Ordonanța de urgență a Guvernului nr.~195/2002 privind circulația pe drumuri
 
 \bibitem{hg1391}
 Hotărârea Guvernului nr.~1391/2006 pentru aprobarea Regulamentului de aplicare a OUG nr.~195/2002.
+
+\bibitem{lege448}
+Legea nr.~448/2006 privind protecția și promovarea drepturilor persoanelor cu handicap, republicată, art.~65.
+
+\bibitem{unece39}
+UNECE. Regulation No.~39 -- Uniform provisions concerning the approval of vehicles with regard to
+the speedometer and odometer equipment including its installation.
 
 \bibitem{slavescu}
 R.~R.~Slăvescu. \emph{Sisteme Expert Bazate pe Reguli}, Lucrările 9 și 10, UTCN, 2024.
