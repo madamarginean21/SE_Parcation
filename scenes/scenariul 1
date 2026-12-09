@@ -12,8 +12,9 @@ SCENARIUL 1 - zona cu oprirea interzisa, apoi parcare permisa
    t8-t9    apare si intersectia in fata la 22, 17 m    -> interzis (R4, R8, R9, R14)
             viteza 24, 22 km/h; trecerea la 6, 1 m; L1 la 12, 7 m
    t10      "Sfarsitul zonei de oprire interzisa"       -> R6, interzis (R8, R9, R14)
-            trecerea in spate la 8 m, intersectia in fata la 8 m, 25 km/h
-   t11-t12  loc L3 dupa intersectie                     -> interzis (R8, R9, R14)
+            trecerea in spate la 8 m, intersectia in fata la 8 m, 25 km/h;
+            apare L3 la 23 m (dupa intersectie)
+   t11-t12  loc L3 la 17, 11 m, dupa intersectie         -> interzis (R8, R9, R14)
             trecerea in spate la 14, 20 m; intersectia 2 m in fata, 4 m in spate
    t13-t15  intersectia in spate la 10, 16, 21 m         -> interzis (R9, R14)
             viteza 20, 18, 15 km/h; L3 la 5 m (t13), apoi L2 la 24, 18, 13 m
